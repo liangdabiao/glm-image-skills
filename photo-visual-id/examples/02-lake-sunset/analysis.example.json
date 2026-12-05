@@ -1,0 +1,64 @@
+{
+  "image": "source.png",
+  "title": "落日湖面上的撑篙小船",
+  "subtitle": "极简风景摄影 · 日落逆光 · 慢门水面",
+  "meta": ["照片", "日落湖景", "辽阔静止"],
+  "annotations": [
+    {"title": "撑篙人 · 视觉锚点", "text": "站立的撑篙人是画面里唯一的竖向线条，逆光下只剩剪影，却因姿态而清晰可读", "point": [46, 55], "label": [30, 22], "corner": "br"},
+    {"title": "落日光晕 · 明度峰值", "text": "太阳藏在远处云层之后，只在水平线附近晕开一片金黄，是全图最亮的区域", "point": [63, 50], "label": [98, 20], "corner": "bl"},
+    {"title": "水平线 · 五五开的天地", "text": "地平线落在画面正中偏下，云带与水面拉丝全部与它平行，奠定安静的水平节奏", "point": [8, 55.5], "label": [2, 87], "corner": "tl"},
+    {"title": "丝绸般的水面", "text": "水面被抹成横向拉丝，推测为数秒的慢门；船与人仍然清晰，说明曝光时间并不长", "point": [26, 74], "label": [37, 87], "corner": "tl"},
+    {"title": "金色反光带", "text": "落日在水面拉出一道竖直的金色反光，与水平拉丝交织成画面唯一的十字亮区", "point": [72, 68], "label": [98, 87], "corner": "tr"}
+  ],
+  "keywords": [
+    {"tag": "题材", "text": "日落时分的湖面，一艘小船与两个剪影"},
+    {"tag": "风格", "text": "极简风景摄影，冷暖对撞的落日调色"},
+    {"tag": "机位", "text": "贴近水面的低机位，远距离长焦压缩"},
+    {"tag": "构图", "text": "地平线居中，小船与落日分列两侧"},
+    {"tag": "光线", "text": "逆光剪影，光源在画面内靠近水平线"},
+    {"tag": "色彩", "text": "深夜蓝压住天地两端，金橙铺满中线"},
+    {"tag": "质感", "text": "慢门把水面抹成丝绸般的横向拉丝"},
+    {"tag": "情绪", "text": "辽阔而静止，小小的人影衬出天地的空旷"}
+  ],
+  "composition": {
+    "line_detail": "low",
+    "guides": [
+      {"type": "line", "from": [68, 55.5], "to": [100, 55.5], "arrow": false, "label": "地平线"},
+      {"type": "line", "from": [45, 56.5], "to": [63, 50], "arrow": false},
+      {"type": "rect", "box": [55, 56.5, 75, 80], "dash": true},
+      {"type": "focus", "rank": 1, "at": [45.5, 56.5], "r": 4.5, "label": "第一焦点", "side": "b"},
+      {"type": "focus", "rank": 2, "at": [63, 50], "r": 8, "label": "第二焦点"}
+    ],
+    "notes_composition": "地平线落在画面正中偏下，把天与水切成上下两半，云带、水面拉丝全部平行于它，画面呈极强的水平节奏。小船在左、落日在右，分居中线两侧、几乎同高：一小片深色剪影压住一大片金色光晕，形成非对称的均衡。撑篙人举起的篙是全图唯一明显的斜线，恰好打破这种过分的安静。",
+    "notes_camera": "低机位，镜头几乎贴着水面，因此地平线被压得很平、水面的反光被拉长；小船在画面中占比很小，推测使用了较长的焦距（远距离拍摄、空间被压缩），景深很大，从船到远处云层都清晰。水面呈慢门拉丝而人物清晰，推测曝光在数秒以内。"
+  },
+  "details": [
+    {"title": "举篙的剪影", "note": "举过头顶的篙是全图唯一的斜线", "box": [42, 49, 52, 60]},
+    {"title": "船尾静坐的人", "note": "低头静坐，与撑篙人形成一静一动", "box": [40, 54.5, 46, 59.5]},
+    {"title": "船下的倒影", "note": "深色倒影被拉丝揉碎成锯齿状", "box": [41, 58.5, 51, 68]},
+    {"title": "云层的横向条带", "note": "云被风拉成平行于地平线的细带", "box": [50, 30, 85, 48]},
+    {"title": "丝绸质感的拉丝", "note": "明暗交替的横向水纹，边缘完全柔化", "box": [5, 66, 40, 82]}
+  ],
+  "light": {
+    "diagram": {"from": [63, 47], "to": [43, 57]},
+    "items": [
+      {"tag": "光源方向", "text": "太阳在画面内右侧水平线处，逆光照向小船，人物只剩剪影"},
+      {"tag": "软硬投影", "text": "光线穿过云层后变得柔和，没有硬边影子，只有明暗过渡"},
+      {"tag": "明暗反差", "text": "最亮的光晕与最深的剪影紧贴在一起，反差极大却过渡舒缓"},
+      {"tag": "色温倾向", "text": "画面上下两端偏冷蓝，中段的金橙最暖，冷暖呈上下对称"},
+      {"tag": "氛围效果", "text": "亮部集中在水平线附近，向天空和水底两端逐渐沉入暗部"}
+    ]
+  },
+  "palette": [
+    {"name": "深夜蓝", "sample": [10, 5], "usage": "暗色，剪影与天顶"},
+    {"name": "焦橙", "sample": [12, 49], "usage": "主色，天空云带"},
+    {"name": "落日金", "sample": [63, 60], "usage": "高光，光晕与反光"},
+    {"name": "琥珀", "sample": [82, 58], "usage": "过渡色，近处水面"},
+    {"name": "暖灰棕", "sample": [18, 76], "usage": "中间调，暗色水纹"},
+    {"name": "青灰蓝", "sample": [58, 93], "usage": "冷色，画面底边"}
+  ],
+  "prompts": {
+    "zh": "极简风景摄影，日落时分开阔的湖面。低机位贴近水面、远距离长焦拍摄：画面正中偏下是一道平直的地平线，天空占上半部，从顶部的深夜蓝渐变到水平线附近浓烈的焦橙与金黄；右侧水平线后藏着落日，晕开一团明亮的金色光晕，并在水面拉出一道竖直的反光带。左侧一艘小船横在水平线上，船尾坐着一个人，船头一人站立、双手举着长篙，两人逆光成剪影。水面被慢门抹成丝绸般的横向拉丝，云层也被拉成平行细带，整幅画面只有举起的篙是一根斜线。冷暖对撞，反差极大而过渡柔和，氛围辽阔静止。",
+    "en": "Minimal landscape photograph of a calm lake at sunset. Shot from a low viewpoint close to the water with a long lens: a flat horizon sits just below the center, the sky grading from deep midnight blue to burnt orange and gold near the horizon. The setting sun hides behind cloud on the right, blooming into a bright golden glow and drawing a vertical column of reflection on the water. To the left a small boat rests on the horizon: one person sits at the stern, another stands raising a long pole, both in dark silhouette. A slow shutter smooths the water into silky horizontal streaks; the raised pole is the only diagonal. High contrast, vast and still mood."
+  }
+}

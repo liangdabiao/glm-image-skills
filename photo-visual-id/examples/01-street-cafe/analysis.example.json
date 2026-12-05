@@ -1,0 +1,89 @@
+{
+  "image": "D:/分析图片/examples/01-street-cafe/视觉分析-cafe/source.png",
+  "title": "街角咖啡店门前的等候队伍",
+  "subtitle": "叙事性绘本插画 · 城市街景 · 复古水粉质感",
+  "meta": ["插画", "叙事街景", "温暖怀旧"],
+  "annotations": [
+    {
+      "title": "低角度阳光 · 投影",
+      "text": "晾晒物在墙上拉出长而清晰的斜影：阳光自左上方低角度射入，暖调侧光奠定全图氛围",
+      "point": [63, 21], "label": [50.5, 25.2], "corner": "tr", "width": 21
+    },
+    {
+      "title": "暖光橱窗 · 视觉焦点",
+      "text": "店内橙黄灯光与手绘咖啡杯标志构成全图最亮最暖的区域，视线由此被吸进店铺内部",
+      "point": [56, 43.5], "label": [64, 37.2], "corner": "bl", "width": 26
+    },
+    {
+      "title": "晾衣绳 · 生活气息",
+      "text": "高饱和的红围巾悬在画面上方，与下方的红帽、红围巾、红包袋连成一条自上而下的色彩线索",
+      "point": [60, 9.5], "label": [30, 0.6], "corner": "tl", "width": 26
+    },
+    {
+      "title": "过肩前景 · 左缘裁切",
+      "text": "最前方的大衣男子被画幅左缘裁切，深色近剪影的背影把观者放进队伍里，形成过肩视角",
+      "point": [9, 75], "label": [3, 85], "corner": "tl", "width": 26
+    },
+    {
+      "title": "仰望的男子 · 叙事支点",
+      "text": "队伍里唯一完整露出的侧脸：他握着亮屏的手机仰头张望，把等候这一主题落在一张脸上",
+      "point": [42, 61.5], "label": [53, 78], "corner": "tr", "width": 24
+    },
+    {
+      "title": "回望的柯基 · 情绪收尾",
+      "text": "右下角的柯基仰头回望，黄牵引绳划出全场最大的弧线，为规整的建筑线条收出一个俏皮结尾",
+      "point": [73, 80], "label": [99, 1], "corner": "tr", "width": 26
+    }
+  ],
+  "keywords": [
+    {"tag": "题材", "text": "城市街角咖啡店门前的排队日常，队伍里还牵着一只柯基"},
+    {"tag": "风格", "text": "复古绘本插画，水粉质感，色块边缘柔和、笔触含蓄"},
+    {"tag": "机位", "text": "站在队尾的过肩视角，视平线略低，观者即是排队者"},
+    {"tag": "构图", "text": "石质门洞构成框中框，深色人群压住左下，柯基收于右下"},
+    {"tag": "光线", "text": "左上方低角度暖阳侧光，店内橙黄灯光透出，前景近剪影"},
+    {"tag": "色彩", "text": "砖橙与暖棕主导，深藏青压暗前景，绛红点缀，蓝灰平衡"},
+    {"tag": "线条", "text": "建筑横平竖直，烟雾、蒸汽与牵引绳以曲线打破秩序"},
+    {"tag": "情绪", "text": "冬日午后的松弛与烟火气，等待本身成为画面主角"}
+  ],
+  "composition": {
+    "line_detail": "medium",
+    "guides": [
+      {"type": "rect", "box": [27, 27.5, 84, 75], "label": "框中框：门洞"},
+      {"type": "line", "from": [17, 6], "to": [97, 2.5], "arrow": false, "label": "晾衣绳斜线"},
+      {"type": "curve", "points": [[8, 90], [28, 74], [44, 63], [60, 52], [73, 56], [78, 70], [73, 80]], "label": "视线动线"},
+      {"type": "focus", "rank": 1, "at": [56, 43.5], "r": 9, "label": "第一焦点"},
+      {"type": "focus", "rank": 2, "at": [73, 80], "r": 6, "label": "第二焦点"}
+    ],
+    "notes_composition": "奶白石质门洞把店内景象框成框中框，深色拱形招牌压在画面中线附近。左侧两名深色男子层层叠压并被画幅裁切，稳住左下角；视线沿队伍向右，经红帽与黄牵引绳落到右下角的柯基，走出一条由左下向右上的弧形动线。",
+    "notes_camera": "观者被放在队尾、略低于视平线的位置，以过肩视角向前平视。门洞与窗框的竖线基本保持垂直，透视收敛轻微，推测接近标准焦距（约 35–50mm 的视角）；景深较大，从前景大衣到店内货架都清晰。"
+  },
+  "details": [
+    {"title": "手冲吧台", "note": "细口壶注水入滤杯，等待落在一杯手冲上", "box": [67, 46, 83, 62]},
+    {"title": "绛红宽檐帽", "note": "全场最饱和的红，与上方红围巾遥相呼应", "box": [54, 46, 68, 58]},
+    {"title": "亮起的手机屏", "note": "冷白屏幕光与店内暖光的一处冷暖对照", "box": [45, 61, 55, 70]},
+    {"title": "晾晒物的长投影", "note": "影子清晰且被拉长，是直射硬光的证据", "box": [46, 15, 70, 28]},
+    {"title": "柯基的仰望", "note": "竖耳与上扬的嘴线，放大了期待的表情", "box": [66, 74, 82, 86]}
+  ],
+  "light": {
+    "diagram": {"from": [8, -8], "to": [58, 48]},
+    "items": [
+      {"tag": "光源方向", "text": "低角度阳光自左上方斜射入画，店内橙黄灯光作为第二光源从门洞透出"},
+      {"tag": "软硬投影", "text": "投影边缘清晰且被拉得很长，属直射硬光；暗部几乎没有补光"},
+      {"tag": "明暗反差", "text": "受光砖墙与深色大衣之间明暗跨度极大，前景人群接近剪影"},
+      {"tag": "色温倾向", "text": "墙面与店内偏暖，天空、地面和衣物阴影偏冷蓝灰，形成冷暖对撞"},
+      {"tag": "氛围效果", "text": "暖光集中在店内，把温暖寄托在目的地，队伍留在清冷的室外"}
+    ]
+  },
+  "palette": [
+    {"name": "日晒砖橙", "sample": [22, 15], "usage": "主色，建筑立面与整体基调"},
+    {"name": "奶石灰白", "sample": [24, 50], "usage": "辅助色，石质门框与亮部"},
+    {"name": "深藏青", "sample": [10, 88], "usage": "暗色，前景大衣与剪影"},
+    {"name": "绛红", "sample": [60, 51.3], "usage": "强调色，帽子、围巾与纸袋"},
+    {"name": "暖驼棕", "sample": [33, 56], "usage": "过渡色，呢大衣与木色"},
+    {"name": "冷灰蓝", "sample": [88, 80], "usage": "对比色，地面与冷色阴影"}
+  ],
+  "prompts": {
+    "zh": "复古绘本风格插画，冬日午后的街角咖啡店，以队尾过肩视角望向店铺。左侧前景两名被画幅裁切的深色大衣男子，一人夹着香烟；中间的年轻男子围红围巾、握着亮屏手机仰头张望；队伍里有戴棕帽的男子、裹头巾的女子，还有一位戴绛红宽檐帽、提红包袋的女子，黄牵引绳划出弧线，连向右下角仰头回望的柯基犬。奶白石质门洞框住橙黄暖光的橱窗，吧台师傅正在手冲。晾衣绳横过上方，袜子与红围巾在红砖墙上投下长影。阳光自左上方低角度斜射，砖橙暖棕主导，前景深藏青近剪影，蓝灰地面拖出长影。水粉质感，边缘柔和，温暖怀旧。",
+    "en": "Retro storybook gouache illustration: a corner coffee shop on a winter afternoon, seen over the shoulder from the back of the queue. Two men in dark navy overcoats are cropped by the left edge; a young man in a red scarf looks up from his glowing phone; a woman in a wide crimson hat holds a red paper bag, yellow leash arcing down to a corgi in the lower right. A cream stone portal frames the amber-lit window where a barista pours coffee. A clothesline of socks and a red scarf crosses the top, casting long shadows on the red brick. Low sunlight from the upper left, brick orange and warm browns, near-silhouette navy foreground, blue-gray pavement, nostalgic mood."
+  }
+}

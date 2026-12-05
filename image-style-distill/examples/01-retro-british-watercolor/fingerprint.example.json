@@ -1,0 +1,4 @@
+{"images": [
+  {"id": "a", "path": "ref-a.png", "crop": [0, 0, 100, 98.3], "panels": "auto"},
+  {"id": "b", "path": "ref-b.png", "panels": "auto"}
+]}
