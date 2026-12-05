@@ -109,6 +109,7 @@ glm-image-skills/
 
 代码部分 MIT。
 
-示例图片：`cafe.jpg` 为 AI 生成的测试插画；`boat.jpg` 来自 Wikimedia Commons，CC0；`ref-a.png`、`ref-b.png` 取自「百图斩」项目自带素材（社媒帖子的 AI 生成配图），仅用于演示。图片风格蒸馏的方法学来自「百图斩」。
+示例图片：`cafe.jpg` 为 AI 生成的测试插画；`boat.jpg` 来自 Wikimedia Commons，CC0；`ref-a.png`、`ref-b.png` 取自「百图斩」项目自带素材（社媒帖子的 AI 生成配图），仅用于演示。图片风格蒸馏的方法学来自「百图斩」。  图片身份证参考了：黑科技宝库-图像逆向工程神器:把任何照片拆成可复制的创作公式(附提示词)
+
 
 感谢社区支持： https://linux.do
