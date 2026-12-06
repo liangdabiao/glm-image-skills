@@ -24,9 +24,12 @@ IMAGE_MODEL = "apiz/gpt-image-2.6-flare"
 VIDEO_MODEL = "minimax/h3"
 PRICE_IMAGE = 15          # 2.6 flare low 3:4 1K 实测
 PRICE_CLIP = 55           # h3 480p 4s = 48 用量 + 7 Context 实测
-STYLE_SENTENCE = ("2D-animated, loose Chinese xieyi ink-wash gesture-sketch style: figures built from flat ink slabs "
-                  "and hair-thin unbroken arcs, pale warm-grey paper with vast empty margins, almost monochrome with "
-                  "one small vermilion accent, each detail takes at most two or three strokes.")
+STYLE_CN = ("中国写意水墨速写风格：浅暖灰的旧纸底上大片留白，如雾如烟；粗笔砸下的墨块与发丝般纤细不断的"
+            "弧线塑出形骸，近乎单色，只腰间一线朱红如烈；每一处不过两三笔，笔笔如刀，墨韵在纸上微微洇开，"
+            "动作似狂风卷动笔锋，绝不写实。")
+STYLE_EN = ("2D-animated, loose Chinese xieyi ink-wash gesture-sketch style: figures built from flat ink slabs "
+            "and hair-thin unbroken arcs, pale warm-grey paper with vast empty margins, almost monochrome with "
+            "one small vermilion accent, each detail takes at most two or three strokes.")
 FL2VA_LINE = ("How the reference pictures align with the target video — Picture 1 (from Shot 1) aligns with the "
               "0.00-second mark of the target video; Picture 2 (from Shot 1) aligns with the {end:.2f}-second mark "
               "of the target video.")
@@ -132,33 +135,43 @@ class Episode:
         total = len(todo) * PRICE_IMAGE
         self.gate("生成关键帧 %d 张（%s）" % (len(todo), " ".join(todo)), total, yes)
         for k in todo:
-            prompt = self.image_prompt(self.kfs[k])
-            params = {"prompt": prompt, "quality": self.style.get("quality", "low"),
-                      "aspect_ratio": self.ratio, "size": self.style.get("size", "1K")}
-            if self.style.get("style_ref"):
-                url = self.url_of("__style_ref__")
-                if not url:
-                    url = self.upload(self.style["style_ref"])
-                    self.save_url("__style_ref__", url)
-                refs = [url]
-                if self.style.get("character_ref"):
-                    curl = self.url_of("__character_ref__")
-                    if not curl:
-                        curl = self.upload(self.style["character_ref"])
-                        self.save_url("__character_ref__", curl)
-                    refs.append(curl)
-                params["reference_image_urls"] = refs
-            out, err = run(["apiz", "generate", k, "--model", IMAGE_MODEL,
-                            "--params", json.dumps(params, ensure_ascii=False)], timeout=300)
-            try:
-                tid = api_json(out)["task_id"]
-            except Exception:
-                die("关键帧 %s 提交失败：%s" % (k, (out[:150] + err[:150])))
-            print("%s 提交 %s" % (k, tid), flush=True)
-            data = self.poll(tid)
+            # 先找回已提交过的任务（避免重复扣费），没有才新提交
+            tf = self.work / ("task-%s.json" % k)
+            data = None
+            if tf.is_file():
+                try:
+                    tid0 = api_json(tf.read_text(encoding="utf-8").split("\n--stderr--")[0])["task_id"]
+                    data = self.poll(tid0, budget=60)
+                except Exception:
+                    data = None
+            if not data or data.get("status") != "completed":
+                prompt = self.image_prompt(self.kfs[k])
+                params = {"prompt": prompt, "quality": self.style.get("quality", "low"),
+                          "aspect_ratio": self.ratio, "size": self.style.get("size", "1K")}
+                if self.style.get("style_ref"):
+                    url = self.url_of("__style_ref__")
+                    if not url:
+                        url = self.upload(self.style["style_ref"])
+                        self.save_url("__style_ref__", url)
+                    refs = [url]
+                    if self.style.get("character_ref"):
+                        curl = self.url_of("__character_ref__")
+                        if not curl:
+                            curl = self.upload(self.style["character_ref"])
+                            self.save_url("__character_ref__", curl)
+                        refs.append(curl)
+                    params["reference_image_urls"] = refs
+                out, err = run(["apiz", "generate", k, "--model", IMAGE_MODEL,
+                                "--params", json.dumps(params, ensure_ascii=False)], timeout=300)
+                (self.work / ("task-%s.json" % k)).write_text(out + "\n--stderr--\n" + err, encoding="utf-8")
+                try:
+                    tid = api_json(out)["task_id"]
+                except Exception:
+                    die("关键帧 %s 提交失败：%s" % (k, (out[:150] + err[:150])))
+                print("%s 提交 %s" % (k, tid), flush=True)
+                data = self.poll(tid)
             imgs = (data.get("result") or {}).get("images") or []
-            if data.get("status") == "completed" and imgs:
-                (self.work / ("kf-%s.png" % k)).write_bytes(urllib.request.urlopen(imgs[0]["url"], timeout=120).read())
+            if data.get("status") == "completed" and imgs and self.fetch(imgs[0]["url"], self.work / ("kf-%s.png" % k)):
                 print("%s 完成" % k, flush=True)
             else:
                 die("关键帧 %s 失败：%s" % (k, json.dumps(data, ensure_ascii=False)[:200]))
@@ -166,10 +179,31 @@ class Episode:
 
     # ---------- 上传 ----------
     def upload(self, local):
-        out, _ = run(["apiz", "upload", str(local)], timeout=300)
-        return api_json(out)["public_url"]
+        import time
+        for attempt in range(3):
+            out, _ = run(["apiz", "upload", str(local)], timeout=300)
+            try:
+                return api_json(out)["public_url"]
+            except Exception as e:
+                print("上传失败(第%d次) %s: %s" % (attempt + 1, Path(local).name, e), flush=True)
+                time.sleep(3)
+        die("上传 %s 三次失败，网络不稳定——停下反馈用户，不无限重试。" % Path(local).name)
 
     # ---------- 轮询 ----------
+    def fetch(self, url, dst, tries=3):
+        """下载文件，网络中断时重试。"""
+        import io
+        for attempt in range(tries):
+            try:
+                data = urllib.request.urlopen(url, timeout=120).read()
+                Path(dst).write_bytes(data)
+                Image.open(io.BytesIO(data)).verify()      # 完整性检查
+                return True
+            except Exception as e:
+                print("下载失败(第%d次) %s: %s" % (attempt + 1, url[:60], e), flush=True)
+                time.sleep(3)
+        return False
+
     def poll(self, tid, budget=540):
         for _ in range(budget // 10):
             d = apiz_json(["tasks", "get", tid])
@@ -185,7 +219,7 @@ class Episode:
         if "Picture 1 opens" not in body:
             body = "Picture 1 opens on the first reference illustration exactly as composed; " + body
         text = FL2VA_LINE.format(end=end) + "\n\nintegrated_multimodal_description: [Shot 1] " + \
-            STYLE_SENTENCE + " " + body
+            STYLE_EN + " " + body
         snd, mus = c.get("soundscape") or "N/A", c.get("music") or "N/A"
         return text + "\n\noverall_soundscape: " + snd + "\n\nnon_diegetic_music: " + mus
 
@@ -288,42 +322,18 @@ class Episode:
         for s in shots[:-1]:
             t += float(s.get("seconds", 1))
             cuts.append(t)
-        # 六段式 R2V 提示词
-        defs = []
-        for i, s in enumerate(shots, 1):
-            defs.append("<Picture %d> is the keyframe of [Shot %d], showing %s." % (i, i, s.get("def") or s.get("action", "")))
-        for j, sub in enumerate(r.get("subjects") or [], 1):
-            defs.append("<Subject %d> is %s." % (j, sub))
-        summary = "[%s] The target video is a %d-shot 2D-animated xieyi ink-wash action sequence of about %.0f seconds; " \
-                  "every shot begins on its keyed picture and keeps the subjects fully consistent." % (
-                  r.get("task_type", "keyframe completion + reference generation"), len(shots), seconds)
-        ret = []
-        for i, s in enumerate(shots, 1):
-            anchor = "final frame" if i == len(shots) else "first frame"
-            ret.append("<Picture %d> ([Shot %d] %s): fully_preserved - %s is retained." % (i, i, anchor, s.get("def") or s.get("action", "")))
-        for j, sub in enumerate(r.get("subjects") or [], 1):
-            ret.append("<Subject %d> (appears in every shot): fully_preserved - its identity and appearance are retained." % j)
-        style = r.get("style_sentence") or STYLE_SENTENCE
-        body = ["The target video is " + style[0].lower() + style[1:] if style.startswith("2D") else "The target video is in " + style + "."]
+        # 中文时间轴提示词：每镜一段「起-止s：动作 @ImageN」，与关键帧一一对应
+        style = r.get("style_sentence") or STYLE_CN
+        lines = [style]
         t = 0.0
         for i, s in enumerate(shots, 1):
-            if i == 1:
-                body.append("[Shot 1] The shot begins from <Picture 1>: %s" % s["action"])
-            else:
-                body.append("[Shot %d] At 00:%02d.000, the camera cuts to <Picture %d>: %s" % (i, int(t), i, s["action"]))
-            t += float(s.get("seconds", 1))
-        tail = body[-1].lower()
-        if not any(w in tail for w in ("hold", "still", "settle", "freeze")):
-            body[-1] += " The final shot holds this stillness to the end."
-        text = ("subject_definitions:\n" + "\n".join(defs) +
-                "\n\nsummary:\n" + summary +
-                "\n\nretention_analysis:\n" + "\n".join(ret) +
-                "\n\ndetailed_description:\n" + "\n".join(body) +
-                "\n\noverall_soundscape: " + (r.get("soundscape") or "N/A") +
-                "\n\nnon_diegetic_music: " + (r.get("music") or "N/A"))
+            dur = float(s.get("seconds", 1))
+            lines.append("%g-%gs：%s @Image%d" % (t, t + dur, s["action"].strip(), i))
+            t += dur
+        text = "\n\n".join(lines) + "\n\n音效：" + (r.get("soundscape") or "无") + "\n配乐：" + (r.get("music") or "无")
         params = {"content": [{"type": "image_url", "image_url": {"url": u}, "role": "reference_image"} for u in pics]
                   + [{"type": "text", "text": text}],
-                  "resolution": self.vres, "duration": max(4, int(seconds)), "ratio": self.vratio}
+                  "resolution": self.vres, "duration": max(4, int(t)), "ratio": self.vratio}
         (self.work / "params-r2v.json").write_text(json.dumps(params, ensure_ascii=False), encoding="utf-8")
         self.gate("R2V 一条成片 %d 镜 %.0f 秒" % (len(shots), seconds), total, yes)
         out, err = run(["apiz", "generate", "r2v", "--model", VIDEO_MODEL,

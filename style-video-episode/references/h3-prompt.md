@@ -1,73 +1,53 @@
-# H3 提示词规范（MiniMax 官方指南实测摘要）
+# H3 提示词规范（用户教授的中文时间轴格式为标准）
 
-来源：HuggingFace `MiniMaxAI/MiniMax-H3` → `docs/VIDEO_PROMPT_WRITING_GUIDE_base_en.md`（基础模式）与 `docs/VIDEO_PROMPT_WRITING_GUIDE_ref_en.md`（全参考 R2V）。提示词**用英文**。
+来源：用户教授（2026-12-06）+ HuggingFace `MiniMaxAI/MiniMax-H3` 官方指南（仅作参数与能力参考）。**提示词用中文自然语言：风格句 + 时间轴分段 + `@ImageN` 逐镜引用关键帧。**
 
-## R2V 全参考模式（本 skill 默认，多图参考 + 分镜时间轴）
-
-六段式结构，图片以 `role: reference_image` 传入（前 5 张免费），提示词里逐张引用：
+## 标准格式（R2V 全参考，多关键帧一条成片）
 
 ```
-subject_definitions:
-<Picture 1> is the keyframe of [Shot 1], showing <该镜画面英文短述>.
-<Picture 2> is the keyframe of [Shot 2], showing <…>.
-<Subject 1> is <人物/道具的英文定义，跨镜一致>.
+<风格句：中文正面描述，一两句，写足画面质感>
 
-summary:
-[keyframe completion + reference generation] The target video is a N-shot 2D-animated xieyi ink-wash action sequence; every shot begins on its keyed picture and keeps the subjects fully consistent.
+0-1.8s：<动作过程 + 运镜，文学化> @Image1
+1.8-2.7s：<动作过程 + 运镜> @Image2
+2.7-3.6s：<动作过程 + 运镜> @Image3
+…（时间递增，覆盖全部时长；时值跟节奏曲线）
 
-retention_analysis:
-<Picture 1> ([Shot 1] first frame): fully_preserved - <画面要点> is retained.
-<Picture N> ([Shot N] final frame): fully_preserved - <…> is retained.
-<Subject 1> (appears in every shot): fully_preserved - its identity and appearance are retained.
+音效：<环境音/动作声，1–4 句>
+配乐：<配乐，1–3 句或 无>
+```
 
-detailed_description:
-<风格句（正面描述）>
-[Shot 1] The shot begins from <Picture 1>: <动作过程 + 运镜>.
-[Shot 2] At 00:00.900, the camera cuts to <Picture 2>: <动作过程 + 运镜>.
-…
+要点：
+
+- **素材引用 token 是 `@Image1`、`@Image2`…**（按 content 数组里图片的传入顺序编号）。这是 H3 认识的唯一素材引用写法；写成 `@参考图N` 或漏写引用，模型会无视图片只照文字自己画（2026-12-06 鲁智深文学版教训）。
+- **每段文字必须描述它引用的那张关键帧里真实存在的内容**——关键帧按分镜生成且逐张验收过，所以文案从分镜表来天然一致；提交前最后通读一遍确认无出入。
+- 每镜保留完整动作过程（起势→动作→到位约 2 秒），时值跟节奏曲线。
+- 风格句正面描述，**不写负面清单**（H3 无负面分支，禁令反而引入不要的概念）。
+- **文学化（用户明令）**：感官细节、比喻、声势、情绪写足——"喝声如雷""落叶纷飞如骤雨""笑声如洪钟滚过纸面"；动作写过程不写结果；运镜写进句子（缓推/急拉/横移/跟摇/强震 + 幅度 + 速度）。
+- 末镜骤停长驻：前面越快，结尾越静，冲击力来自对比。
+- 音效/配乐单列两行；完全静音写"无"。
+
+## 备用：FL2VA 英文模板（首帧+尾帧单镜插值，某镜补救时用）
+
+第一行对齐声明（原样照抄，替换时间点）：
+
+```
+How the reference pictures align with the target video — Picture 1 (from Shot 1) aligns with the 0.00-second mark of the target video; Picture 2 (from Shot 1) aligns with the 4.00-second mark of the target video.
+```
+
+空一行后：
+
+```
+integrated_multimodal_description: [Shot 1] <风格句> Picture 1 opens on … <运动过程> ... the frame settles into the exact pose, spacing, and composition established by Picture 2 at the end of the shot.
 
 overall_soundscape: <1–4 句>
 
 non_diegetic_music: <1–3 句或 N/A>
 ```
 
-要点：`<Picture N>` / `<Subject N>` 标签在六段里保持同一含义；切镜写单点时间、递增、在时长内；动作写过程不写结果；**不写负面清单**；末镜"骤停长驻"要在 action 里写明（freeze / hold to the end）。
+要点：FL2VA 倾向单镜连续插值；结尾必须"settles into … Picture 2"保证落位；同样不写负面清单、动作写过程、运镜三要素进句子。
 
-## FL2VA（首帧+尾帧，备用：单镜补救）
+## 曾被否决的写法（勿再使用）
 
-第一行是对齐声明（原样照抄，替换时间点）：
-
-```
-How the reference pictures align with the target video — Picture 1 (from Shot 1) aligns with the 0.00-second mark of the target video; Picture 2 (from Shot 1) aligns with the 4.00-second mark of the target video.
-```
-
-空一行后是三个字段：
-
-```
-integrated_multimodal_description: [Shot 1] <风格句> <首帧锚定> <运动过程> ... the frame settles into the exact pose, spacing, and composition established by Picture 2 at the end of the shot.
-
-overall_soundscape: <1–4 句环境音/动作音/非语言声>
-
-non_diegetic_music: <1–3 句配乐；没有写 N/A>
-```
-
-写作规则：
-
-- **`[Shot 1]` 开头先写风格句**（从参考图继承，正面描述）。本风格用：
-  `2D-animated, loose Chinese xieyi ink-wash gesture-sketch style: figures built from flat ink slabs and hair-thin unbroken arcs, pale warm-grey paper with vast empty margins, almost monochrome with one small vermilion accent, each detail takes at most two or three strokes.`
-- **首帧锚定**：明确 "Picture 1 opens on …"，说明构图、人物、姿势与参考图一致。
-- **动作写过程不写结果**："she turns and walks to the door"，不是 "she is at the door"。
-- **运镜三要素写进句子里**（类型 + 幅度 + 速度）：`The camera pushes in with small amplitude at fast speed` / `trucks right with large amplitude at fast speed` / `shakes strongly` / `pulls out … then settles`。
-- **结尾落位**：`... the frame settles into the exact pose, spacing, and composition established by Picture 2 at the end of the shot.`（保证尾帧到位，剪辑切点才准）。
-- **不写负面清单**：H3 cfg=1 没有负面分支，禁令反而把不要的概念引进来。要"没有 X"就正面写"保持 Y"。
-- 对白用 `<d>` 标签 + 说话人 ID `(S1)`；屏幕文字用英文双引号逐字照抄。
-- 多镜（单条提示词内 `[Shot 2] At 00:03.500, the camera cuts to ...`）**可用但不要用于本风格成片**：切镜成立但中段风格漂、角色走样。风格成片一律走关键帧 + FL2VA 分段。
-
-## I2VA（只有首帧，用于单镜角色展示）
-
-首行：`For the target video, at 0.00 seconds into the target video, Picture 1 (from [Shot 1]) is fully referenced.` 其余字段同上；正文从首帧出发 "develop forward"。
-
-## 音频字段
-
-- `overall_soundscape`：环境声、动作声、非语言人声，1–4 句连续段落；完全静音写 `N/A`。
-- `non_diegetic_music`：只写观众听到的配乐（乐器/速度/节奏/强弱变化，不写抽象情绪词），1–3 句；没有写 `N/A`。
+- **官方英文六段式 R2V 模板**（subject_definitions / summary / retention_analysis / detailed_description…）：切镜成立但文风机器化，用户否决（"生成视频就变成机器化，非常差"）。
+- **单条提示词内多分镜**（[Shot N] At 00:xx 硬切六镜）：中段风格漂、角色走样，用户否决。
+- 根因：两种写法都是"文字重新想象画面"。标准做法的关键帧锚定（图按分镜生成 + 逐张验收 + @ImageN 逐镜引用）才是风格不漂的唯一保证。
