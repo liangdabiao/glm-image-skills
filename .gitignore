@@ -5,3 +5,5 @@ __pycache__/
 风格蒸馏-*/
 *_风格蒸馏板.png
 .work/
+episode-*/
+*.mp4

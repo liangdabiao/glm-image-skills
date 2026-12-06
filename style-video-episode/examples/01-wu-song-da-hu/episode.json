@@ -1,0 +1,121 @@
+{
+ "title": "武松打虎",
+ "slug": "wu-song-da-hu",
+ "style": {
+  "anchor_cn": "写意水墨速写风格的人物插画：用数位干笔在浅暖灰纸面上作画，笔简形具、以少胜多，像一张抓住动势的速写。高调：浅暖灰纸底留白占六成上下，浓墨黑稳定占两成；没有暗调背景，也没有明暗渲染。没有轮廓线，形体直接由笔触塑成：宽笔压成扁平的墨块，细笔拉成一根不断的弧线（缰绳、飘带、矛杆），每处细节至多两三笔。近乎单色：每块颜色只平涂一层、一笔到位，边缘生硬；只用墨黑、暖深褐、灰青和土黄肤色，外加一处朱红点缀。人物头小，脸只是指甲大的一块土黄，五官至多一点一横；四肢和衣摆散成飞动的笔触；单人动作瞬间，斜向发力，四周留出大片空白。背景只有纸面：至多几团虚化的灰雾、几道干笔擦痕和溅出的墨点；没有场景、透视和投影。不要描边，不要排线，不要体积渐变，不要厚涂，不要写实细节，不要满构图，不要场景环境。画面中不出现任何书法题款、文字、印章、画师签名、日期、时间或水印。3:4 构图 构图。",
+  "negative_cn": [
+   "不要照片写实",
+   "不要摄影感",
+   "不要 3D 渲染与 CGI",
+   "不要油画厚涂",
+   "不要动漫与漫画风",
+   "不要赛璐璐",
+   "不要锐利的矢量线",
+   "不要平滑的数码渐变",
+   "不要霓虹艳色",
+   "不要镜头光晕与景深虚化",
+   "不要轮廓线描边",
+   "不要交叉排线",
+   "不要明暗调子与体积渲染",
+   "不要写实细节",
+   "不要繁复琐碎的细节",
+   "不要满构图",
+   "不要场景与建筑",
+   "不要背景道具",
+   "不要西方透视与灭点",
+   "不要投影",
+   "不要高光反射",
+   "不要渐变背景",
+   "不要夜景与暗调背景",
+   "不要鲜艳多色",
+   "不要色块内部的渐变",
+   "不要分格框线",
+   "不要对话气泡",
+   "不要标题字",
+   "不要书法题款",
+   "不要印章与朱红印",
+   "不要画师签名",
+   "不要日期时间",
+   "不要水印"
+  ],
+  "style_ref": "style-ref.png",
+  "quality": "low",
+  "size": "1K",
+  "ratio": "3:4",
+  "video_resolution": "480p",
+  "video_ratio": "3:4"
+ },
+ "keyframes": [
+  {
+   "id": "kf-01",
+   "scene": "猛虎腾空扑来：老虎整个身体压成一大团赭黄墨块斜冲而下，虎纹是浓墨短点，张开的虎口留白；武松侧身急闪，黑衣是一大块浓墨，哨棒横在身前是一根细长斜线。地面几道干笔擦痕（干笔擦痕底），四周大片浅暖灰纸面留白。"
+  },
+  {
+   "id": "hero",
+   "scene": "骑在虎背上挥拳猛击：武松揪住虎皮把猛虎按在地上，虎身是一大团赭黄墨块、虎纹由浓墨短点密密点出；武松黑衣压成大墨块，拳头是一块；哨棒折丢在一边是一根细斜线。草丛几笔干笔擦痕（干笔擦痕底），四周大片浅暖灰纸面留白。",
+   "path": "hero.png"
+  },
+  {
+   "id": "kf-03",
+   "scene": "拳头砸中虎头的瞬间：武松的拳头是一大块浓墨砸在虎头上，接触点向四周爆出放射状的墨点和飞笔，虎头被砸得低伏；武松黑衣大墨块骑在虎背（纯纸面底），四周大片浅暖灰纸面留白。"
+  },
+  {
+   "id": "kf-04",
+   "scene": "打虎收势：猛虎伏在地上不再动，是一长条赭黄墨块，虎纹浓墨短点；武松站直身体提着双拳，黑衣是一大笔竖块，长须几笔飞笔；画面六成是浅暖灰纸面留白（纯纸面底）。"
+  }
+ ],
+ "clip_duration": 4,
+ "clips": [
+  {
+   "id": "clip-1-lunge-mount",
+   "first": "kf-01",
+   "last": "hero",
+   "seconds": 2.3,
+   "prompt": "Picture 1 opens on the tiger mid-lunge, one diagonal ochre-and-ink mass with dense black-dot stripes, while Wu Song twists aside in a low crouch, his robe hems already breaking into flying strokes. The camera trucks right with large amplitude at fast speed, following the tiger as it shoots past him; at the end of its lunge it staggers, and Wu Song springs onto its back in one leap, seizing the scruff with his left hand. As the camera pushes in quickly, his right fist rises high above his head, and the figure settles into the exact raised-fist pose, spacing, and composition established by Picture 2 at the end of the shot.",
+   "soundscape": "Dry paper-rustling brushwork swishes with the lunge, a heavy body thuds onto the tiger's back, and the tiger lets out one short roar like torn paper.",
+   "music": "Two fast percussive drum hits as he leaps, cutting to silence as the fist reaches its highest point."
+  },
+  {
+   "id": "clip-2-fist-strike",
+   "first": "hero",
+   "last": "kf-03",
+   "seconds": 1.0,
+   "prompt": "Picture 1 opens on Wu Song astride the tiger, left fist raised to its highest point, exactly as shown. The fist smashes down onto the tiger's brow in a single sharp arc; at the moment of impact a radial burst of ink spatter explodes outward from the contact point like flying brushwork, and the camera shakes strongly once, then holds still on the impact bloom. The tiger's head is driven low under the blow while Wu Song keeps his seat, and the frame settles into the exact impact pose, spatter pattern, and composition established by Picture 2 at the end of the shot.",
+   "soundscape": "One deep dull thud on the impact, followed by the patter of loose ink droplets landing; the tiger lets out a muffled growl under the blow.",
+   "music": "A single huge drum boom on the strike, then a low rumble fading under the patter."
+  },
+  {
+   "id": "clip-3-rest",
+   "first": "kf-03",
+   "last": "kf-04",
+   "seconds": 2.4,
+   "prompt": "Picture 1 opens on the fist still planted on the tiger's brow, ink spatter hanging in the air. Wu Song releases the scruff, steps down off the tiger's back, and straightens up with both fists at his sides; the tiger sinks flat onto the ground, its stripes settling into dense black dots. The camera pulls out with large amplitude at fast speed and then settles, as the flying ink droplets fall away one by one and the frame opens into the vast empty-paper stillness, the figure and crouched tiger landing in the exact positions, spacing, and composition established by Picture 2 at the end of the shot.",
+   "soundscape": "The tiger's breathing slows into a low rumble, loose ink droplets patter down like light rain, and a faint wind moves across the empty paper.",
+   "music": "A sparse final drum tap, then complete silence as the frame holds."
+  }
+ ],
+ "edit": [
+  {
+   "clip": "clip-1-lunge-mount",
+   "take": [
+    1.6,
+    3.9
+   ]
+  },
+  {
+   "clip": "clip-2-fist-strike",
+   "take": [
+    1.8,
+    3.9
+   ]
+  },
+  {
+   "clip": "clip-3-rest",
+   "take": [
+    1.6,
+    4.0
+   ]
+  }
+ ],
+ "out": "武松打虎_水墨快切_成片.mp4"
+}

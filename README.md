@@ -1,32 +1,34 @@
-# glm-image-skills · 给大模型的两个看图 Skill
+# glm-image-skills · 给大模型的看图与成片 Skill
 
-> **照片视觉身份证** + **图片风格蒸馏**。模型负责看图、下判断，脚本负责量数、画板——每次都产出一张出版级的大信息图：内容忠实，中文不出错。
+> **照片视觉身份证** + **图片风格蒸馏** + **风格视频成片**。模型负责看图、下判断，脚本负责量数、画板、出片——每次都产出出版级的结果：内容忠实，中文不出错，风格全程锁定。
 
 为 GLM 等具备视觉理解能力的大模型设计，可在支持 `.agents/skills/` 目录的 Agent 环境里使用。装好之后，在对话里丢一张图、说一句话就行。
 
 <table>
 <tr>
-<td width="50%"><a href="photo-visual-id/README.md"><img src="photo-visual-id/docs/board-cafe.jpg" alt="照片视觉身份证 · 街角咖啡店分析板"></a></td>
-<td width="50%"><a href="image-style-distill/README.md"><img src="image-style-distill/docs/board-retro-watercolor.jpg" alt="图片风格蒸馏 · 复古欧风水彩蒸馏板"></a></td>
+<td width="33%"><a href="photo-visual-id/README.md"><img src="photo-visual-id/docs/board-cafe.jpg" alt="照片视觉身份证 · 街角咖啡店分析板"></a></td>
+<td width="33%"><a href="image-style-distill/README.md"><img src="image-style-distill/docs/board-retro-watercolor.jpg" alt="图片风格蒸馏 · 复古欧风水彩蒸馏板"></a></td>
+<td width="34%"><a href="style-video-episode/README.md"><img src="image-style-distill/docs/board-retro-watercolor.jpg" alt="风格视频成片 · 武松打虎水墨快切"></a></td>
 </tr>
 <tr>
 <td align="center"><b>照片视觉身份证</b> · 街角咖啡店插画</td>
 <td align="center"><b>图片风格蒸馏</b> · 复古欧风水彩</td>
+<td align="center"><b>风格视频成片</b> · 武松打虎水墨快切</td>
 </tr>
 </table>
 
-## 两个 Skill
+## 三个 Skill
 
-| | 照片视觉身份证 | 图片风格蒸馏 |
-|---|---|---|
-| 文件夹 | [`photo-visual-id/`](photo-visual-id/README.md) | [`image-style-distill/`](image-style-distill/README.md) |
-| 输入 | 一张照片 / 插画 | 1–3 张同一种风格的参考图 |
-| 产出 | 3840 × 2160 视觉分析板 | 4800 × 3200 风格蒸馏板 + 风格档案 |
-| 回答的问题 | 这张图为什么好看，怎么复现 | 这种画风怎么变成可复用的提示词 |
-| 板上有什么 | 原图标注、核心关键词、构图线稿与机位、关键细节放大、光影与色彩、六色配色、中英文反推提示词 | 参考图大图、中文锚定段、中文负面约束、场景段配方与示例、使用规则，底部一条依据带 |
-| 方法学 | 通用照片视觉分析系统 | 百图斩的来图识别 SOP |
+| | 照片视觉身份证 | 图片风格蒸馏 | 风格视频成片 |
+|---|---|---|---|
+| 文件夹 | [`photo-visual-id/`](photo-visual-id/README.md) | [`image-style-distill/`](image-style-distill/README.md) | [`style-video-episode/`](style-video-episode/README.md) |
+| 输入 | 一张照片 / 插画 | 1–3 张同一种风格的参考图 | 蒸馏好的风格 + 一个故事 |
+| 产出 | 3840 × 2160 视觉分析板 | 4800 × 3200 风格蒸馏板 + 风格档案 | 快切分镜短视频（3:4 竖版） |
+| 回答的问题 | 这张图为什么好看，怎么复现 | 这种画风怎么变成可复用的提示词 | 这种画风怎么动起来，成一小集 |
+| 板上有什么 | 原图标注、核心关键词、构图线稿与机位、关键细节放大、光影与色彩、六色配色、中英文反推提示词 | 参考图大图、中文锚定段、中文负面约束、场景段配方与示例、使用规则，底部一条依据带 | 分镜表、风格锁定关键帧、H3 FL2VA 运动段、硬切成片 |
+| 方法学 | 通用照片视觉分析系统 | 百图斩的来图识别 SOP | 关键帧法 + MiniMax-H3 分段插值 |
 
-**怎么选**：想搞懂某一张图，用身份证；想复现某一种画风，用蒸馏。两者可以接力——身份证分析过的图，可以当作蒸馏的参考图。
+**怎么选**：想搞懂某一张图，用身份证；想复现某一种画风，用蒸馏；想拿这种画风出一集动漫感的快切短视频，用视频成片。三者接力：身份证分析过的图 → 蒸馏成风格档案 → 成片 skill 按档案出关键帧和分镜。
 
 ## 共同的工作方式
 
@@ -63,13 +65,13 @@ pip install pillow numpy opencv-python
 把两个 skill 文件夹放进当前项目的 `.agents/skills/`：
 
 ```bash
-cp -r photo-visual-id image-style-distill <你的项目>/.agents/skills/
+cp -r photo-visual-id image-style-distill style-video-episode <你的项目>/.agents/skills/
 ```
 
 ### 方式二：全局
 
 ```bash
-cp -r photo-visual-id image-style-distill ~/.agents/skills/
+cp -r photo-visual-id image-style-distill style-video-episode ~/.agents/skills/
 ```
 
 ## 使用
@@ -78,17 +80,19 @@ cp -r photo-visual-id image-style-distill ~/.agents/skills/
 
 - 丢一张图，说"分析这张图" → 照片视觉身份证
 - 丢 1–3 张同种风格的参考图，说"蒸馏这个风格" → 图片风格蒸馏
+- 风格定好后说"用它出一集武松打虎的快切视频" → 风格视频成片
 
 想手动运行、或者了解每个字段怎么填，看各 skill 的 README：
 
 - [照片视觉身份证 · 详细说明](photo-visual-id/README.md)
 - [图片风格蒸馏 · 详细说明](image-style-distill/README.md)
+- [风格视频成片 · 详细说明](style-video-episode/README.md)
 
 ## 目录结构
 
 ```
 glm-image-skills/
-├── README.md                   # 本文件：两个 skill 的总览
+├── README.md                   # 本文件：三个 skill 的总览
 ├── photo-visual-id/            # Skill 一：照片视觉身份证
 │   ├── README.md               # 原理、流程、安装、测试示例
 │   ├── SKILL.md                # 给模型的流程说明
@@ -96,13 +100,20 @@ glm-image-skills/
 │   ├── scripts/                # prep.py · render.py · 绘图模块
 │   ├── examples/               # 两个测试示例（图 + analysis.json）
 │   └── docs/                   # README 用图
-└── image-style-distill/        # Skill 二：图片风格蒸馏
-    ├── README.md
+├── image-style-distill/        # Skill 二：图片风格蒸馏
+│   ├── README.md
+│   ├── SKILL.md
+│   ├── references/             # sop.md · schema.md
+│   ├── scripts/                # fingerprint.py · render.py · 绘图模块
+│   ├── examples/               # 测试示例（参考图 + distill.json + 导出的档案）
+│   └── docs/
+└── style-video-episode/        # Skill 三：风格视频成片
+    ├── README.md               # 关键帧法、付费纪律、流程
     ├── SKILL.md
-    ├── references/             # sop.md · schema.md
-    ├── scripts/                # fingerprint.py · render.py · 绘图模块
-    ├── examples/               # 测试示例（参考图 + distill.json + 导出的档案）
-    └── docs/
+    ├── references/             # sop.md · h3-prompt.md（H3 官方提示词规范）
+    ├── scripts/                # video_pipeline.py（方案/关键帧/分段/拼接）
+    ├── examples/               # 武松打虎第一集（分镜表 + 关键帧）
+    └── docs/                   # 成片
 ```
 
 ## License
