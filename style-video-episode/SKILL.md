@@ -31,28 +31,35 @@ user-invocable: true
     "anchor_cn": "…风格锚定段逐字，{ratio} 已换成目标画幅…",
     "negative_cn": ["不要照片写实", "…"],
     "style_ref": "ref-c.png",
+    "character_ref": "hero.png",
+    "character_note": "参考图二的人物沿用其长相与服饰",
     "quality": "low", "size": "1K", "ratio": "3:4",
     "video_resolution": "480p", "video_ratio": "3:4"
   },
   "keyframes": [
-    {"id": "kf-01", "scene": "<场景段：谁+动作瞬间+色块+道具线条+底面+留白>"},
-    {"id": "hero",  "scene": "…", "path": "已有的成图.png"}
+    {"id": "kf-01", "scene": "<场景段：谁+动作瞬间+色块+道具线条+底面处理+留白>"}
   ],
+  "r2v": {
+    "subjects": ["Lin Chong, the black-robed spearman …"],
+    "shots": [
+      {"kf": "kf-01", "seconds": 0.9,
+       "def": "<该镜画面的英文短述（进 Picture 定义）>",
+       "action": "<英文运动过程 + 运镜三要素>"}
+    ],
+    "soundscape": "<英文 1–4 句>", "music": "<英文 1–3 句或 N/A>"
+  },
   "clips": [
-    {"id": "clip-1", "first": "kf-01", "last": "hero", "seconds": 1.7,
-     "prompt": "<英文 FL2VA 正文，见 references/h3-prompt.md>",
-     "soundscape": "<英文 1–4 句>", "music": "<英文 1–3 句或 N/A>"}
+    {"id": "clip-1", "first": "kf-01", "last": "hero", "seconds": 2.0,
+     "prompt": "<英文 FL2VA 正文（备用模式）>",
+     "soundscape": "<英文>", "music": "<英文>"}
   ],
-  "edit": [
-    {"clip": "clip-1", "take": [1.6, 3.9]}
-  ],
+  "edit": [ {"clip": "clip-1", "take": [1.6, 3.9]} ],
   "out": "成片.mp4"
 }
 ```
 
-- 关键帧 `scene` 由脚本自动拼成完整出图提示词：风格锚定段逐字 + 场景段 + 中文负面清单。
-- `clips[].prompt` 按官方 FL2VA 模板写英文正文（不含对齐首行和三个字段名——脚本补齐）。
-- `edit.take` 是每段在 4 秒原片里的截取区间（秒），落点必须保住尾帧到位。
+- 关键帧 `scene` 由脚本自动拼成完整出图提示词：风格锚定段逐字 + 场景段 + 中文负面清单；`character_ref`（可选）把已定稿的角色图作为第二参考，保人物一致。
+- `r2v.shots[].def` / `action` 按官方 R2V 规范写英文（规范见 references/h3-prompt.md）；`clips` 备用模式按 FL2VA 模板写。
 
 ### 第 2 步 · 生成关键帧（≈15 积分/张，用户审图）
 
@@ -63,20 +70,26 @@ python scripts/video_pipeline.py episode.json keyframes     # 需 --yes 才真�
 
 提交前把 `plan` 的输出给用户批；生成完把关键帧拼图给用户审，不合格的重出（只花图钱）。
 
-### 第 3 步 · 逐段出片（55 积分/段，逐段交用户过目）
+### 第 3 步 · R2V 一条成片（≈86 积分/6 秒，成片交用户过目）
 
 ```bash
-python scripts/video_pipeline.py episode.json clips --test clip-1 --yes   # 先只出第一段
-python scripts/video_pipeline.py episode.json clips --yes                 # 用户批准后出剩余段
+python scripts/video_pipeline.py episode.json r2v          # 不带 --yes 只写 params-r2v.json 供报批检查
+python scripts/video_pipeline.py episode.json r2v --yes    # 提交
 ```
 
-每段下载后立即给用户看，说"可以"才提交下一段。
+episode.json 的 `r2v` 段：`shots`（每镜 `kf` 关键帧 id、`seconds` 时值、`def` 该镜画面英文短述、`action` 英文运动过程+运镜）、`subjects`（人物/道具英文定义）、`soundscape`、`music`。脚本自动生成官方 R2V 六段式提示词（subject_definitions / summary / retention_analysis / detailed_description / overall_soundscape / non_diegetic_music），每张关键帧以 `<Picture N>` 锚定对应镜头。
 
-### 第 4 步 · 拼接（免费）
+### 第 4 步 · 备用：FL2VA 分段（某镜不合格时的单镜补救）
 
 ```bash
-python scripts/video_pipeline.py episode.json splice        # 按 edit.take 裁剪硬切，保留 H3 音效
+python scripts/video_pipeline.py episode.json clips --test <clip-id> --yes   # 先测一段
+python scripts/video_pipeline.py episode.json clips --yes                    # 通过后出其余段
+python scripts/video_pipeline.py episode.json splice --out 成片.mp4          # 硬切拼接
 ```
+
+### 第 5 步 · 交付
+
+成片 + 关键帧审图页 + 账目（分段花费与总价）。
 
 依赖：Python 3.9+、Pillow、ffmpeg（在 PATH）、apiz CLI（`apiz` 在 PATH）。
 

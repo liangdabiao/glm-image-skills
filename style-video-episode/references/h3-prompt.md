@@ -1,8 +1,39 @@
 # H3 提示词规范（MiniMax 官方指南实测摘要）
 
-来源：HuggingFace `MiniMaxAI/MiniMax-H3` → `docs/VIDEO_PROMPT_WRITING_GUIDE_base_en.md`（ComfyUI 文档有中文摘要）。提示词**用英文**。
+来源：HuggingFace `MiniMaxAI/MiniMax-H3` → `docs/VIDEO_PROMPT_WRITING_GUIDE_base_en.md`（基础模式）与 `docs/VIDEO_PROMPT_WRITING_GUIDE_ref_en.md`（全参考 R2V）。提示词**用英文**。
 
-## FL2VA（首帧+尾帧，本 skill 的主力模式）
+## R2V 全参考模式（本 skill 默认，多图参考 + 分镜时间轴）
+
+六段式结构，图片以 `role: reference_image` 传入（前 5 张免费），提示词里逐张引用：
+
+```
+subject_definitions:
+<Picture 1> is the keyframe of [Shot 1], showing <该镜画面英文短述>.
+<Picture 2> is the keyframe of [Shot 2], showing <…>.
+<Subject 1> is <人物/道具的英文定义，跨镜一致>.
+
+summary:
+[keyframe completion + reference generation] The target video is a N-shot 2D-animated xieyi ink-wash action sequence; every shot begins on its keyed picture and keeps the subjects fully consistent.
+
+retention_analysis:
+<Picture 1> ([Shot 1] first frame): fully_preserved - <画面要点> is retained.
+<Picture N> ([Shot N] final frame): fully_preserved - <…> is retained.
+<Subject 1> (appears in every shot): fully_preserved - its identity and appearance are retained.
+
+detailed_description:
+<风格句（正面描述）>
+[Shot 1] The shot begins from <Picture 1>: <动作过程 + 运镜>.
+[Shot 2] At 00:00.900, the camera cuts to <Picture 2>: <动作过程 + 运镜>.
+…
+
+overall_soundscape: <1–4 句>
+
+non_diegetic_music: <1–3 句或 N/A>
+```
+
+要点：`<Picture N>` / `<Subject N>` 标签在六段里保持同一含义；切镜写单点时间、递增、在时长内；动作写过程不写结果；**不写负面清单**；末镜"骤停长驻"要在 action 里写明（freeze / hold to the end）。
+
+## FL2VA（首帧+尾帧，备用：单镜补救）
 
 第一行是对齐声明（原样照抄，替换时间点）：
 

@@ -12,6 +12,18 @@
 
 每个镜头的两端都是风格锁定的静帧，即使插值中途略漂，下一刀切进来立刻"回到"锁定帧。镜头语言（推拉摇移、跟拍、强震）写进每段的英文提示词，互不干扰。
 
+## R2V 全参考模式（默认做法，2026-12-06 林冲集用户验收"效果很好"）
+
+**一条 H3 任务做完所有镜头**：全部关键帧以 `role: reference_image` 传入，提示词按官方 R2V 六段式（subject_definitions / summary / retention_analysis / detailed_description / overall_soundscape / non_diegetic_music）逐镜引用 `<Picture N>`：
+
+- `subject_definitions`：每张关键帧一条 `<Picture N> is the keyframe of [Shot N], showing …`，人物/道具一条 `<Subject N> is …`。
+- `summary`：`[keyframe completion + reference generation]` 开头，一句话概括。
+- `retention_analysis`：每张图、每个主体一行 `fully_preserved`（首镜图标 first frame，末镜图标 final frame）。
+- `detailed_description`：风格句打头（正面描述，无负面清单），然后 `[Shot 1] The shot begins from <Picture 1>: …`、`[Shot N] At 00:MM.SS, the camera cuts to <Picture N>: …`——切镜时间点递增，与节奏曲线一致；运镜三要素写进句子里。
+- 每镜时值按节奏曲线（见上），动作贯穿该镜全程，末镜骤停长驻。
+
+账目对比（林冲集 6 镜）：R2V 一条 **86 积分**（6s×12 + 7 Context + 第 6 张图 7；前 5 张图免费）vs FL2VA 分段 5 段 275 积分。**R2V 是默认，FL2VA 分段降级为单镜补救的备用手段**。
+
 ## 镜头时值：写节奏曲线，不查表（用户明令：不许死板分镜）
 
 时值由**戏剧节奏**决定，没有"某类镜头=固定秒数"的对照表。正确做法：

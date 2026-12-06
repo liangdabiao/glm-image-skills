@@ -262,6 +262,87 @@ class Episode:
             print("%s 建议截取 %g–%g 秒（该窗口运动能量最高，时值 %gs）" % (cid, round(t0, 2), round(t1, 2), c.get("seconds", 1.0)))
         sh.rmtree(tmp, ignore_errors=True)
 
+    # ---------- R2V 全参考一条成片（默认做法） ----------
+    def r2v(self, yes):
+        r = self.d.get("r2v") or {}
+        shots = r.get("shots") or []
+        if not shots:
+            die("episode.json 缺少 r2v.shots")
+        missing = [s["kf"] for s in shots if s["kf"] not in self.kfs or not (self.work / ("kf-%s.png" % s["kf"])).is_file()]
+        if missing:
+            die("关键帧缺失（先跑 keyframes）：%s" % " ".join(missing))
+        seconds = sum(float(s.get("seconds", 1)) for s in shots)
+        extra_imgs = max(0, len(shots) - 5)
+        total = int(seconds) * 12 + 7 + extra_imgs * 7
+        # 上传关键帧，拿公网 URL
+        pics = []
+        for s in shots:
+            kid = s["kf"]
+            url = self.url_of(kid)
+            if not url:
+                url = self.upload(self.work / ("kf-%s.png" % kid))
+                self.save_url(kid, url)
+            pics.append(url)
+        # 时间轴切点
+        cuts, t = [], 0.0
+        for s in shots[:-1]:
+            t += float(s.get("seconds", 1))
+            cuts.append(t)
+        # 六段式 R2V 提示词
+        defs = []
+        for i, s in enumerate(shots, 1):
+            defs.append("<Picture %d> is the keyframe of [Shot %d], showing %s." % (i, i, s.get("def") or s.get("action", "")))
+        for j, sub in enumerate(r.get("subjects") or [], 1):
+            defs.append("<Subject %d> is %s." % (j, sub))
+        summary = "[%s] The target video is a %d-shot 2D-animated xieyi ink-wash action sequence of about %.0f seconds; " \
+                  "every shot begins on its keyed picture and keeps the subjects fully consistent." % (
+                  r.get("task_type", "keyframe completion + reference generation"), len(shots), seconds)
+        ret = []
+        for i, s in enumerate(shots, 1):
+            anchor = "final frame" if i == len(shots) else "first frame"
+            ret.append("<Picture %d> ([Shot %d] %s): fully_preserved - %s is retained." % (i, i, anchor, s.get("def") or s.get("action", "")))
+        for j, sub in enumerate(r.get("subjects") or [], 1):
+            ret.append("<Subject %d> (appears in every shot): fully_preserved - its identity and appearance are retained." % j)
+        style = r.get("style_sentence") or STYLE_SENTENCE
+        body = ["The target video is " + style[0].lower() + style[1:] if style.startswith("2D") else "The target video is in " + style + "."]
+        t = 0.0
+        for i, s in enumerate(shots, 1):
+            if i == 1:
+                body.append("[Shot 1] The shot begins from <Picture 1>: %s" % s["action"])
+            else:
+                body.append("[Shot %d] At 00:%02d.000, the camera cuts to <Picture %d>: %s" % (i, int(t), i, s["action"]))
+            t += float(s.get("seconds", 1))
+        tail = body[-1].lower()
+        if not any(w in tail for w in ("hold", "still", "settle", "freeze")):
+            body[-1] += " The final shot holds this stillness to the end."
+        text = ("subject_definitions:\n" + "\n".join(defs) +
+                "\n\nsummary:\n" + summary +
+                "\n\nretention_analysis:\n" + "\n".join(ret) +
+                "\n\ndetailed_description:\n" + "\n".join(body) +
+                "\n\noverall_soundscape: " + (r.get("soundscape") or "N/A") +
+                "\n\nnon_diegetic_music: " + (r.get("music") or "N/A"))
+        params = {"content": [{"type": "image_url", "image_url": {"url": u}, "role": "reference_image"} for u in pics]
+                  + [{"type": "text", "text": text}],
+                  "resolution": self.vres, "duration": max(4, int(seconds)), "ratio": self.vratio}
+        (self.work / "params-r2v.json").write_text(json.dumps(params, ensure_ascii=False), encoding="utf-8")
+        self.gate("R2V 一条成片 %d 镜 %.0f 秒" % (len(shots), seconds), total, yes)
+        out, err = run(["apiz", "generate", "r2v", "--model", VIDEO_MODEL,
+                        "--params", json.dumps(params, ensure_ascii=False)], timeout=300)
+        try:
+            tid = api_json(out)["task_id"]
+        except Exception:
+            die("R2V 提交失败：%s" % (out[:150] + err[:150]))
+        print("R2V 提交 %s" % tid, flush=True)
+        data = self.poll(tid)
+        url = (data.get("result") or {}).get("video_url")
+        if data.get("status") == "completed" and url:
+            data_bytes = urllib.request.urlopen(url, timeout=300).read()
+            dst = self.work / "r2v.mp4"
+            dst.write_bytes(data_bytes)
+            print("R2V 成片 %s" % dst)
+        else:
+            die("R2V 失败：%s" % json.dumps(data, ensure_ascii=False)[:200])
+
     # ---------- 拼接 ----------
     def splice(self, out_path):
         try:
@@ -296,7 +377,7 @@ class Episode:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("episode")
-    ap.add_argument("command", choices=["plan", "balance", "keyframes", "clips", "suggest", "splice"])
+    ap.add_argument("command", choices=["plan", "balance", "keyframes", "clips", "r2v", "suggest", "splice"])
     ap.add_argument("--only", help="逗号分隔的 id 列表")
     ap.add_argument("--test", help="clips 子命令：只出这一段做测试")
     ap.add_argument("--yes", action="store_true", help="真正提交（不带只打印方案）")
@@ -317,6 +398,8 @@ def main():
         ep.keyframes(args.only, args.yes)
     elif args.command == "clips":
         ep.make_clips(args.only, args.test, args.yes)
+    elif args.command == "r2v":
+        ep.r2v(args.yes)
     elif args.command == "suggest":
         ep.suggest_takes()
     elif args.command == "splice":
