@@ -1,0 +1,7 @@
+{
+  "images": [
+    {"id": "a", "path": "ref-a.jpg", "panels": "none"},
+    {"id": "b", "path": "ref-b.jpg", "panels": "none"},
+    {"id": "c", "path": "ref-c.jpg", "panels": "none"}
+  ]
+}

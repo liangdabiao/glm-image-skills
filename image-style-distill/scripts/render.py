@@ -187,7 +187,9 @@ def normalize(data):
     generic = _str_list(neg.get("generic"), "negative.generic")
     inferred = _str_list(neg.get("inferred"), "negative.inferred")
     present = {g.lower() for g in generic}
-    out["negative"] = {"generic": generic + [e for e in ETERNAL_ITEMS if e not in present], "inferred": inferred}
+    if generic or inferred:         # 写了英文版才补齐通用项；没写就留空，档案里不导出 negative 代码块
+        generic = generic + [e for e in ETERNAL_ITEMS if e not in present]
+    out["negative"] = {"generic": generic, "inferred": inferred}
     cn = _str_list(data.get("negative_cn"), "negative_cn")
     if not cn:
         raise DataError("缺少 negative_cn（中文负面清单）")
@@ -373,14 +375,16 @@ def export_archive(d, fp, roles, path):
                      for x in r["panels"]]
         else:
             rows.append((r["id"], r["image"], r["width"], r["height"]))
-    L.append("## 〇、量化指纹（%s，可复核）" % ("脚本按格实测 %d 格" % len(rows) if fp["refs"][0].get("panels") else "脚本整图实测"))
+    L.append("## 〇、量化指纹（%s，可复核）" % ("脚本按格实测 %d 格" % len(rows)
+                                           if any(r.get("panels") for r in fp["refs"]) else "脚本整图实测"))
     L.append("")
     seam = "；".join("%s 图 y=%s（峰值 %s，基线 %s）" % (
         r["id"], " / ".join(str(s) for s in r["seams_px"]),
         " / ".join("%.1f" % s for s in r["seam_scores"]["peaks"]), r["seam_scores"]["baseline"])
         for r in fp["refs"] if r.get("seams_px"))
-    L.append("统计口径：%s后逐格计算。明度阈值 暗部<80 / 中间 80–180 / 亮部≥180。暖光%% = 色相 10–50°、S≥0.45、V≥0.6 的像素占比；"
-             "冷影%% = 色相 190–260°、S≥0.3、V<0.6 的占比。" % ("按相邻行逐像素差异定位格间接缝（%s）" % seam if seam else "按整图计算"))
+    scope = ("按相邻行逐像素差异定位格间接缝（%s）后逐格计算" % seam) if seam else "按整图计算"
+    L.append("统计口径：%s。明度阈值 暗部<80 / 中间 80–180 / 亮部≥180。暖光%% = 色相 10–50°、S≥0.45、V≥0.6 的像素占比；"
+             "冷影%% = 色相 190–260°、S≥0.3、V<0.6 的占比。" % scope)
     L.append("")
     L.append("| 格 | 内容 | 宽x高 | 亮部% | 中间% | 暗部% | Y中位 | S中位 | S_p90 | 高饱和% | 暖光% | 冷影% | 暖Y / 冷Y |")
     L.append("|----|------|-------|------|------|------|------|------|------|--------|------|------|-----------|")
@@ -427,7 +431,8 @@ def export_archive(d, fp, roles, path):
         L.append("逐区域放大目检：")
         L.append("")
         for i, z in enumerate(d["zooms"]):
-            L.append("%d. **%s**（%s，x %g–%g / y %g–%g）：%s" % (i + 1, z["title"], z["ref"], *z["box"], z["note"]))
+            x0, y0, x1, y1 = z["box"]
+            L.append("%d. **%s**（%s，x %g–%g / y %g–%g）：%s" % (i + 1, z["title"], z["ref"], x0, x1, y0, y1, z["note"]))
         L.append("")
 
     L.append("## 二、风格锚定段")
@@ -521,8 +526,8 @@ def render(distill_path, out_path=None, width=D.W, crop=None, archive=True):
     today = date.today().isoformat()
     chips = ["明度基调 %s" % M.KEY_FULL[data["verdict"]["key"]], "形态 %s" % style["form"], "溯源 %s" % prov["confidence"]]
     facts = ["%d 张参考图" % len(refs)]
-    if n_panels:
-        facts.append("%d 格样本" % n_panels)
+    if n_panels:                    # 有分格的图按格计数，没分格的图各算一格
+        facts.append("%d 格样本" % (n_panels + sum(1 for r in refs if not r.get("panels"))))
     facts.append(" / ".join("%d × %d" % (r["width"], r["height"]) for r in refs))
     if style["default_ratio"]:
         facts.append("默认画幅 " + style["default_ratio"][:36])

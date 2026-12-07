@@ -381,34 +381,80 @@ def draw_rules(b, rect, rules, qc):
 
 # ---------------------------------------------------------------- 01 参考图
 
+REF_GAP = 28            # 参考图之间、上一行的标签行与下一行之间的间距
+REF_MIN_W = 320         # 每张图的最小显示宽度：再窄就放不下下方的「id · 尺寸 · 分格」标签
+
+
+def _fit(r, max_w, max_h):
+    """参考图等比缩到不超过 max_w × max_h，返回 (宽, 高)。"""
+    k = min(max_w / r["width"], max_h / r["height"])
+    return int(r["width"] * k), int(r["height"] * k)
+
+
+def _row(refs, idx, x, y, w, h):
+    """一行里等格并排铺 idx 这几张：格内缩到最大、水平居中、顶对齐。返回 [(序号, x, y, 宽, 高)…]。"""
+    slot = (w - REF_GAP * (len(idx) - 1)) / len(idx)
+    out = []
+    for k, i in enumerate(idx):
+        tw, th = _fit(refs[i], slot, h)
+        out.append((i, round(x + k * (slot + REF_GAP) + (slot - tw) / 2), y, tw, th))
+    return out
+
+
+def _ref_boxes(refs, area, label_h):
+    """参考图在模块里的摆法，返回每张图的 (序号, x, y, 宽, 高)。
+
+    一到两张照旧横排。三张时在三种摆法里选显示总面积最大的：横排 / 上二下一 /
+    第一张大图 + 另两张上下叠放——近方图和横图靠后两种才填得满模块，竖图仍横排。
+    前提是没有哪张图比横排时小过一成半。摆不满时上下留白均分，不把空白全堆在底部。
+    """
+    box_h = area.h - label_h
+    n = len(refs)
+    row = _row(refs, range(n), area.x, area.y, area.w, box_h)
+    if n == 3:
+        base = {i: w for i, _, _, w, _ in row}
+        sep = label_h + 12                      # 上一行的标签行 + 行距
+        half = (box_h - sep) / 2
+        top = _row(refs, [0, 1], area.x, area.y, area.w, half)
+        bottom = _row(refs, [2], area.x, area.y + half + sep, area.w, half)
+        big = (0, area.x, area.y) + _fit(refs[0], area.w - REF_GAP - REF_MIN_W, box_h)
+        rx, rw = area.x + big[3] + REF_GAP, area.w - big[3] - REF_GAP
+        right_top = _row(refs, [1], rx, area.y, rw, half)
+        right_bottom = _row(refs, [2], rx, area.y + half + sep, rw, half)
+
+        def ok(c):
+            return all(w >= base[i] * 0.85 and w >= REF_MIN_W for i, _, _, w, _ in c)
+
+        cands = [c for c in (row, top + bottom, [big] + right_top + right_bottom) if ok(c)]
+        row = max(cands, key=lambda c: sum(w * h for _, _, _, w, h in c))
+    used = max(y + h for _, _, y, _, h in row) + label_h - min(y for _, _, y, _, h in row)
+    shift = max(0, box_h - used) / 2
+    return [(i, x, y + shift, w, h) for i, x, y, w, h in row]
+
+
 def draw_refs(b, rect, refs, zooms, qc):
     """参考图尽量大地展示：叠分格接缝与编号，框出下方要放大的区域。"""
     panel(b, rect)
     inner = rect.inset(D.PAD)
     n_panels = sum(len(r.get("panels", [])) for r in refs)
-    suffix = "%d 张 · %d 格样本" % (len(refs), n_panels)
+    samples = n_panels + sum(1 for r in refs if not r.get("panels"))     # 没分格的图各算一格
+    suffix = "%d 张 · %s" % (len(refs), ("%d 格样本" % samples) if n_panels else "单幅")
     if zooms:
         suffix += " · 琥珀框 = 09 的放大区域"
     y = module_title(b, inner, "01", "参考图", suffix)
     area = Rect(inner.x, y, inner.w, inner.y1 - y)
     label_h = 44
     box_h = area.h - label_h
-    n = len(refs)
-    gap = 28
-    slot_w = (area.w - gap * (n - 1)) / n
-    sizes = []
-    for r in refs:
-        k = min(slot_w / r["width"], box_h / r["height"])
-        sizes.append([int(r["width"] * k), int(r["height"] * k)])
+    boxes = _ref_boxes(refs, area, label_h)
     info = None
-    if n == 1 and area.w - sizes[0][0] >= 460:
-        info = Rect(area.x + sizes[0][0] + 56, area.y, area.x1 - area.x - sizes[0][0] - 56, box_h)
+    if len(refs) == 1 and area.w - boxes[0][3] >= 460:
+        i, _, _, tw, th = boxes[0]
+        boxes = [(i, area.x, area.y, tw, th)]      # 单图靠左、顶对齐，右侧留给信息栏
+        info = Rect(area.x + tw + 56, area.y, area.x1 - area.x - tw - 56, box_h)
 
     tface = font("sans", 20, 700)
-    for i, r in enumerate(refs):
-        tw, th = sizes[i]
-        sx = area.x if info else area.x + i * (slot_w + gap) + (slot_w - tw) / 2
-        ty = area.y
+    for i, sx, ty, tw, th in boxes:
+        r = refs[i]
         img = Image.open(r["source"]).convert("RGB").resize((tw, th), Image.LANCZOS)
         b.paste(img, (sx, ty), radius=14)
         b.over.pen.rect((sx + 1, ty + 1, sx + tw - 1, ty + th - 1), radius=14,
@@ -459,7 +505,8 @@ def _refs_info(b, rect, ref, n_zooms):
             ("尺寸", "%d × %d px" % (ref["width"], ref["height"])),
             ("分格", ("%d 格 · 接缝 y = %s px" % (len(ref.get("panels", [])), " / ".join(str(s) for s in seams)))
              if seams else "未检测到分格（单幅）"),
-            ("裁切", "x %g–%g · y %g–%g %%" % tuple(ref["crop"]) if ref.get("crop") else "无")]
+            ("裁切", "x %g–%g · y %g–%g %%" % (ref["crop"][0], ref["crop"][2], ref["crop"][1], ref["crop"][3])
+             if ref.get("crop") else "无")]
     yy = rect.y
     for k_, v in rows:
         lines = wrap(v, font("sans", 24), rect.w - 160)
