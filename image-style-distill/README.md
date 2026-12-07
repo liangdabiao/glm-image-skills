@@ -1,6 +1,6 @@
 # 图片风格蒸馏 Skill · Image Style Distill
 
-> [glm-image-skills](../README.md) 的两个 skill 之一。另一个是[照片视觉身份证](../photo-visual-id/README.md)。
+> [glm-image-skills](../README.md) 的三个 skill 之一。另两个是[照片视觉身份证](../photo-visual-id/README.md)和[风格视频成片](../style-video-episode/README.md)。
 
 给 1–3 张风格参考图，出一张 3:2 的风格蒸馏板：左上角是参考图大图，右边是中文锚定段（五个必备句齐全）和中文负面约束，下面是场景段配方、概念 → 场景段示例、使用规则——底部一条依据带放溯源、量化指纹、放大目检。同时导出百图斩格式的风格档案。
 

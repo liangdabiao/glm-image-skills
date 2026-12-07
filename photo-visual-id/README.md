@@ -1,6 +1,6 @@
 # 照片视觉身份证 Skill · Photo Visual ID
 
-> [glm-image-skills](../README.md) 的两个 skill 之一。另一个是[图片风格蒸馏](../image-style-distill/README.md)。
+> [glm-image-skills](../README.md) 的三个 skill 之一。另两个是[图片风格蒸馏](../image-style-distill/README.md)和[风格视频成片](../style-video-episode/README.md)。
 
 > 给一张图，出一张 16:9 的专业可视化分析板：原图标注、核心关键词、构图线稿与机位、关键细节放大、光影与色彩、六色配色（真实采样的 HEX）、中英文反推提示词。
 

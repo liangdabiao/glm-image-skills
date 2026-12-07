@@ -6,33 +6,37 @@
 
 <table>
 <tr>
-<td width="25%"><a href="photo-visual-id/README.md"><img src="photo-visual-id/docs/board-cafe.jpg" alt="照片视觉身份证 · 街角咖啡店分析板"></a></td>
-<td width="25%"><a href="image-style-distill/README.md"><img src="image-style-distill/docs/board-retro-watercolor.jpg" alt="图片风格蒸馏 · 复古欧风水彩蒸馏板"></a></td>
-<td width="25%"><a href="style-video-episode/README.md"><img src="image-style-distill/docs/board-retro-watercolor.jpg" alt="风格视频成片 · 武松打虎水墨快切"></a></td>
+<td width="33%"><a href="photo-visual-id/README.md"><img src="photo-visual-id/docs/board-cafe.jpg" alt="照片视觉身份证 · 街角咖啡店分析板"></a></td>
+<td width="33%"><a href="image-style-distill/README.md"><img src="image-style-distill/docs/board-retro-watercolor.jpg" alt="图片风格蒸馏 · 复古欧风水彩蒸馏板"></a></td>
+<td width="34%"><a href="style-video-episode/README.md"><img src="image-style-distill/docs/board-retro-watercolor.jpg" alt="风格视频成片 · 武松打虎水墨快切"></a></td>
 </tr>
 <tr>
 <td align="center"><b>照片视觉身份证</b> · 街角咖啡店插画</td>
 <td align="center"><b>图片风格蒸馏</b> · 复古欧风水彩</td>
 <td align="center"><b>风格视频成片</b> · 武松打虎水墨快切</td>
-<td align="center"><b>产品 TVC 广告</b> · 15 秒品牌广告片</td>
 </tr>
 </table>
 
-## 四个 Skill
+视频实际效果：  https://www.bilibili.com/video/BV1tKkSz6EPf/?vd_source=86926e418c83af75f6850b5546388a79
 
-| | 照片视觉身份证 | 图片风格蒸馏 | 风格视频成片 | 产品 TVC 广告 |
-|---|---|---|---|---|
-| 输入 | 一张照片 / 插画 | 1–3 张同一种风格的参考图 | 蒸馏好的风格 + 一个故事 | 一张产品照片 + 卖点/人群/调性 |
-| 产出 | 3840 × 2160 视觉分析板 | 4800 × 3200 风格蒸馏板 + 风格档案 | 快切分镜短视频（3:4 竖版） | 15 秒五镜 SC 结构品牌 TVC（16:9） |
-| 回答的问题 | 这张图为什么好看，怎么复现 | 这种画风怎么变成可复用的提示词 | 这种画风怎么动起来，成一小集 | 这个产品怎么动起来，成一条广告 |
-| 板上有什么 | 原图标注、核心关键词、构图线稿与机位、关键细节放大、光影与色彩、六色配色、中英文反推提示词 | 参考图大图、中文锚定段、中文负面约束、场景段配方与示例、使用规则，底部一条依据带 | 分镜表、风格锁定关键帧、H3 FL2VA 运动段、硬切成片 | 钩子与任务分段镜头表、产品多视图资产、六层结构关键帧、H3 全参考成片 |
-| 方法学 | 通用照片视觉分析系统 | 百图斩的来图识别 SOP | 关键帧法 + MiniMax-H3 分段插值 | SC 起承转合骨架 + 关键帧法 + MiniMax-H3 全参考 |
+同时推荐另一个高质量广告制作skill: https://github.com/liangdabiao/tvc-ad
 
-**怎么选**：想搞懂某一张图，用身份证；想复现某一种画风，用蒸馏；想拿这种画风出一集动漫感的快切短视频，用视频成片；想给产品出一条 15 秒广告片，用 TVC 广告。四者接力：身份证分析过的图 → 蒸馏成风格档案 → 成片 skill 按档案出关键帧和分镜；TVC 广告则从产品照片直达成片。
+## 三个 Skill
+
+| | 照片视觉身份证 | 图片风格蒸馏 | 风格视频成片 |
+|---|---|---|---|
+| 文件夹 | [`photo-visual-id/`](photo-visual-id/README.md) | [`image-style-distill/`](image-style-distill/README.md) | [`style-video-episode/`](style-video-episode/README.md) |
+| 输入 | 一张照片 / 插画 | 1–3 张同一种风格的参考图 | 蒸馏好的风格 + 一个故事 |
+| 产出 | 3840 × 2160 视觉分析板 | 4800 × 3200 风格蒸馏板 + 风格档案 | 快切分镜短视频（3:4 竖版） |
+| 回答的问题 | 这张图为什么好看，怎么复现 | 这种画风怎么变成可复用的提示词 | 这种画风怎么动起来，成一小集 |
+| 板上有什么 | 原图标注、核心关键词、构图线稿与机位、关键细节放大、光影与色彩、六色配色、中英文反推提示词 | 参考图大图、中文锚定段、中文负面约束、场景段配方与示例、使用规则，底部一条依据带 | 分镜表、风格锁定关键帧、H3 FL2VA 运动段、硬切成片 |
+| 方法学 | 通用照片视觉分析系统 | 百图斩的来图识别 SOP | 关键帧法 + MiniMax-H3 分段插值 |
+
+**怎么选**：想搞懂某一张图，用身份证；想复现某一种画风，用蒸馏；想拿这种画风出一集动漫感的快切短视频，用视频成片。三者接力：身份证分析过的图 → 蒸馏成风格档案 → 成片 skill 按档案出关键帧和分镜。
 
 ## 共同的工作方式
 
-四个 skill 的结构相近：一份 `SKILL.md` 告诉模型怎么做，`references/` 放方法学与实战 SOP；看图类 skill 配 `scripts/`（准备素材、渲染成板），成片类 skill 不带成品脚本（代码在运行时按 recipes 现写）。
+三个 skill 的结构相近：一份 `SKILL.md` 告诉模型怎么做，`references/` 放方法学与实战 SOP；看图类 skill 配 `scripts/`（准备素材、渲染成板），成片类 skill 不带成品脚本（代码在运行时按 recipes 现写）。
 
 ```
 图片 ──▶ 准备脚本 ──▶ 坐标网格图 + 客观数据（配色候选 / 量化指纹）
@@ -62,7 +66,7 @@ pip install pillow numpy opencv-python
 
 ### 方式一：项目级（推荐）
 
-把两个 skill 文件夹放进当前项目的 `.agents/skills/`：
+把三个 skill 文件夹放进当前项目的 `.agents/skills/`：
 
 ```bash
 cp -r photo-visual-id image-style-distill style-video-episode <你的项目>/.agents/skills/
