@@ -19,6 +19,7 @@
 
 视频实际效果：  https://www.bilibili.com/video/BV1tKkSz6EPf/?vd_source=86926e418c83af75f6850b5546388a79
 
+同时推荐另一个高质量广告制作skill: https://github.com/liangdabiao/tvc-ad
 
 ## 三个 Skill
 
