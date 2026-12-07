@@ -41,8 +41,8 @@
 
 | 步骤 | 做法 | 花费 |
 |---|---|---|
-| 1. 写时间轴分镜 `episode.json`（免费：每镜拍子 + 时值节奏曲线） | 手写，模板见 [examples/02-yan-qing-tiao-she/episode.json](examples/02-yan-qing-tiao-she/episode.json) | 0 |
-| 2. 生成关键帧 → **用户对照分镜审图** | 运行时代码（[references/recipes.md](references/recipes.md) ①） | 15/张 |
+| 1. 写剧本与分镜 `episode.json`（免费：story 内核 + 每镜拍子 / 时值 / 台词） | 手写，模板见 [examples/02-yan-qing-tiao-she/episode.json](examples/02-yan-qing-tiao-she/episode.json) | 0 |
+| 2. 生成关键帧 → **整批交用户审图**（AI 只客观核对：错型 / 多人物 / 漏台词） | 运行时代码（[references/recipes.md](references/recipes.md) ①） | 15/张 |
 | 3. R2V 一条成片 → **成片送审** | 运行时代码（[references/recipes.md](references/recipes.md) ②③） | 12/秒 + 7 + 图 |
 | 4. 备用：单镜补救 + 硬切拼接 | 运行时代码（[references/recipes.md](references/recipes.md) ④） | 55/段 |
 
@@ -53,24 +53,31 @@
 ```json
 {
   "title": "燕青跳跃射击", "slug": "yan-qing-tiao-she",
+  "story": { "logline": "<一句话内核：这场戏讲什么>",
+             "characters": { "<角色>": "<此刻的内心——表情与动作从这里推导>" } },
   "style": { "anchor_cn": "风格锚定段逐字", "negative_cn": ["…"],
              "style_ref": "style-ref.png", "character_ref": "已定稿角色成图.png",
              "character_note": "参考图二的人物沿用其长相与服饰",
              "quality": "low", "ratio": "3:4", "video_resolution": "480p", "video_ratio": "3:4" },
-  "keyframes": [ {"id": "kf-01", "person": true, "scene": "<这一拍定格瞬间的静态画面>"} ],
-  "r2v": { "shots": [ {"kf": "kf-01", "seconds": 2.0, "action": "<中文文学化的动作过程+运镜>"} ],
+  "keyframes": [ {"id": "kf-01", "person": true, "scene": "<情绪句开头 + 这一拍定格瞬间的静态画面>"} ],
+  "r2v": { "shots": [ {"kf": "kf-01", "seconds": 2.0, "action": "<中文文学化的动作过程+运镜>",
+                      "line": "<可选：谁在什么语气下说什么台词>"} ],
            "soundscape": "<音效>", "music": "<配乐>" },
   "out": "成片.mp4"
 }
 ```
 
-- `keyframes[].scene`：给图片模型——风格锚定段逐字 + 这一拍定格画面 + 中文负面清单；`person: false` 的空镜不写人物、不挂人物参考。
+- `story`：**先写这个**。logline 一句话说清这场戏讲什么；characters 写每个角色此刻的内心。后面所有 scene 的表情句都从这里推导——不写 story 就开分镜，写出来的只是姿势清单。
+- `keyframes[].scene`：给图片模型——**情绪句开头**（每个角色表情单独成句：眼神 + 眉 + 嘴角）+ 风格锚定段逐字 + 这一拍定格画面 + 中文负面清单；`person: false` 的空镜不写人物、不挂人物参考。悲戏禁「笑」字。
 - `r2v.shots[].action`：给视频模型的中文时间轴——**逐镜引用它自己的关键帧（@ImageN），文字与画面同源**。
+- `r2v.shots[].line`：**对白**。H3 原生出人声与口型，有台词的镜就写谁、什么语气、说什么；台词同时写进该镜关键帧的 scene（嘴轻启、在说话）；说话镜必须人物入画、嘴部可见，空镜与背影不挂台词。写法见 [references/h3-prompt.md](references/h3-prompt.md#对白写法)。
 - 人物一致性：第一张有关键帧人物。有人物的镜以第一张为人物参考，空镜不挂。
 - 格式规范全文见 [references/h3-prompt.md](references/h3-prompt.md)。
 
 ## 方法论与细节
 
+- **审图权在用户**：AI 只客观核对（人物错型 / 剧本外人物 / 漏台词 / 文件损坏），像不像、好不好由用户判断，重出由用户点名——不自审自判重出。
+- **剧本先行**：先写 story（内核 + 角色内心），表情从内心推导，动作从表情推导。
 - 分镜、时值、付费纪律、踩过的坑、实测账目：[references/sop.md](references/sop.md)
 - H3 提示词格式（中文时间轴 + @ImageN；FL2VA 英文备用模板）：[references/h3-prompt.md](references/h3-prompt.md)
 - 运行时代码配方：[references/recipes.md](references/recipes.md)
