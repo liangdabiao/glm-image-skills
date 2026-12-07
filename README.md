@@ -17,6 +17,9 @@
 </tr>
 </table>
 
+视频实际效果：  https://www.bilibili.com/video/BV1tKkSz6EPf/?vd_source=86926e418c83af75f6850b5546388a79
+
+
 ## 三个 Skill
 
 | | 照片视觉身份证 | 图片风格蒸馏 | 风格视频成片 |
