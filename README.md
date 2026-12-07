@@ -1,6 +1,6 @@
 # glm-image-skills · 给大模型的看图与成片 Skill
 
-> **照片视觉身份证** + **图片风格蒸馏** + **风格视频成片** + **产品 TVC 广告**。模型负责看图、下判断，脚本负责量数、画板、出片——每次都产出出版级的结果：内容忠实，中文不出错，风格全程锁定。
+> **照片视觉身份证** + **图片风格蒸馏** + **风格视频成片**。模型负责看图、下判断，脚本负责量数、画板、出片——每次都产出出版级的结果：内容忠实，中文不出错，风格全程锁定。
 
 为 GLM 等具备视觉理解能力的大模型设计，可在支持 `.agents/skills/` 目录的 Agent 环境里使用。装好之后，在对话里丢一张图、说一句话就行。
 
@@ -9,7 +9,6 @@
 <td width="25%"><a href="photo-visual-id/README.md"><img src="photo-visual-id/docs/board-cafe.jpg" alt="照片视觉身份证 · 街角咖啡店分析板"></a></td>
 <td width="25%"><a href="image-style-distill/README.md"><img src="image-style-distill/docs/board-retro-watercolor.jpg" alt="图片风格蒸馏 · 复古欧风水彩蒸馏板"></a></td>
 <td width="25%"><a href="style-video-episode/README.md"><img src="image-style-distill/docs/board-retro-watercolor.jpg" alt="风格视频成片 · 武松打虎水墨快切"></a></td>
-<td width="25%"><a href="tvc-ad/README.md"><img src="tvc-ad/docs/product-sample.jpg" alt="产品 TVC 广告 · 新春唐人街积木"></a></td>
 </tr>
 <tr>
 <td align="center"><b>照片视觉身份证</b> · 街角咖啡店插画</td>
@@ -23,7 +22,6 @@
 
 | | 照片视觉身份证 | 图片风格蒸馏 | 风格视频成片 | 产品 TVC 广告 |
 |---|---|---|---|---|
-| 文件夹 | [`photo-visual-id/`](photo-visual-id/README.md) | [`image-style-distill/`](image-style-distill/README.md) | [`style-video-episode/`](style-video-episode/README.md) | [`tvc-ad/`](tvc-ad/README.md) |
 | 输入 | 一张照片 / 插画 | 1–3 张同一种风格的参考图 | 蒸馏好的风格 + 一个故事 | 一张产品照片 + 卖点/人群/调性 |
 | 产出 | 3840 × 2160 视觉分析板 | 4800 × 3200 风格蒸馏板 + 风格档案 | 快切分镜短视频（3:4 竖版） | 15 秒五镜 SC 结构品牌 TVC（16:9） |
 | 回答的问题 | 这张图为什么好看，怎么复现 | 这种画风怎么变成可复用的提示词 | 这种画风怎么动起来，成一小集 | 这个产品怎么动起来，成一条广告 |
@@ -67,13 +65,13 @@ pip install pillow numpy opencv-python
 把两个 skill 文件夹放进当前项目的 `.agents/skills/`：
 
 ```bash
-cp -r photo-visual-id image-style-distill style-video-episode tvc-ad <你的项目>/.agents/skills/
+cp -r photo-visual-id image-style-distill style-video-episode <你的项目>/.agents/skills/
 ```
 
 ### 方式二：全局
 
 ```bash
-cp -r photo-visual-id image-style-distill style-video-episode tvc-ad ~/.agents/skills/
+cp -r photo-visual-id image-style-distill style-video-episode ~/.agents/skills/
 ```
 
 ## 使用
@@ -83,14 +81,12 @@ cp -r photo-visual-id image-style-distill style-video-episode tvc-ad ~/.agents/s
 - 丢一张图，说"分析这张图" → 照片视觉身份证
 - 丢 1–3 张同种风格的参考图，说"蒸馏这个风格" → 图片风格蒸馏
 - 风格定好后说"用它出一集武松打虎的快切视频" → 风格视频成片
-- 丢一张产品照片，说"给这个产品出一条 15 秒 TVC" → 产品 TVC 广告
 
 想手动运行、或者了解每个字段怎么填，看各 skill 的 README：
 
 - [照片视觉身份证 · 详细说明](photo-visual-id/README.md)
 - [图片风格蒸馏 · 详细说明](image-style-distill/README.md)
 - [风格视频成片 · 详细说明](style-video-episode/README.md)
-- [产品 TVC 广告 · 详细说明](tvc-ad/README.md)
 
 ## 目录结构
 
@@ -117,11 +113,6 @@ glm-image-skills/
     ├── references/             # sop.md · h3-prompt.md · recipes.md（运行时代码配方）
     ├── examples/               # 标准案例（燕青跳跃射击：分镜表 + 关键帧）
     └── docs/                   # 成片抽帧
-tvc-ad/                         # Skill 四：产品 TVC 广告
-├── README.md                   # SC 五镜骨架、付费纪律、流程
-├── SKILL.md
-├── references/                 # tvc-sop.md · h3-prompt.md · recipes-tvc.md
-└── docs/                       # 示例产品图
 ```
 
 ## License
