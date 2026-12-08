@@ -44,6 +44,7 @@
 | 1. 写剧本与分镜 `episode.json`（免费：story 内核 + 每镜拍子 / 时值 / 台词） | 手写，模板见 [examples/02-yan-qing-tiao-she/episode.json](examples/02-yan-qing-tiao-she/episode.json) | 0 |
 | 2. 生成关键帧 → **整批交用户审图**（AI 只客观核对：错型 / 多人物 / 漏台词） | 运行时代码（[references/recipes.md](references/recipes.md) ①） | 15/张 |
 | 3. R2V 一条成片 → **成片送审** | 运行时代码（[references/recipes.md](references/recipes.md) ②③） | 12/秒 + 7 + 图 |
+| 3b. 备选：旁白版（图片 + edge-tts 说书，零视频积分） | 运行时代码，见 [references/narrated-slideshow.md](references/narrated-slideshow.md) | **0** |
 | 4. 备用：单镜补救 + 硬切拼接 | 运行时代码（[references/recipes.md](references/recipes.md) ④） | 55/段 |
 
 **本 skill 不带成品脚本**：每集的镜头数、人物参考、时值、引用关系都不同，代码在运行时按 [references/recipes.md](references/recipes.md) 的实战模板现写现用，提交前按模板末尾的自查清单核对。
@@ -78,6 +79,7 @@
 
 - **审图权在用户**：AI 只客观核对（人物错型 / 剧本外人物 / 漏台词 / 文件损坏），像不像、好不好由用户判断，重出由用户点名——不自审自判重出。
 - **剧本先行**：先写 story（内核 + 角色内心），表情从内心推导，动作从表情推导。
+- **两条出片路线**：R2V（人物动起来、原生对白，12 积分/秒）或旁白版（图片 + edge-tts 说书，零积分）；用户点名说书 / 预算不足时走旁白版——[references/narrated-slideshow.md](references/narrated-slideshow.md)。
 - 分镜、时值、付费纪律、踩过的坑、实测账目：[references/sop.md](references/sop.md)
 - H3 提示词格式（中文时间轴 + @ImageN；FL2VA 英文备用模板）：[references/h3-prompt.md](references/h3-prompt.md)
 - 运行时代码配方：[references/recipes.md](references/recipes.md)

@@ -1,6 +1,6 @@
 ---
 name: style-video-episode
-description: 把已蒸馏的画风做成一集动漫感分镜短视频：先写时间轴分镜（剧本），按分镜逐拍生成风格锁定关键帧（用户对照分镜审图），再用 MiniMax-H3 全参考一条出片（中文时间轴提示词 + @ImageN 逐镜引用关键帧）。本 skill 只教方法与规则（md），代码在运行时按 references/recipes.md 现写现用。只要用户想基于参考图/蒸馏风格做视频、出分镜短片、做水墨动画，就使用本 skill。Use whenever the user wants a fast-cut stylized video episode from reference images or a distilled style.
+description: 把已蒸馏的画风做成一集动漫感分镜短视频：先写时间轴分镜（剧本），按分镜逐拍生成风格锁定关键帧（用户对照分镜审图），再用 MiniMax-H3 全参考一条出片（中文时间轴提示词 + @ImageN 逐镜引用关键帧）；也可以走零积分旁白版——关键帧图片 + edge-tts 说书旁白 + ffmpeg 推拉合成。本 skill 只教方法与规则（md），代码在运行时按 references/recipes.md 现写现用。只要用户想基于参考图/蒸馏风格做视频、出分镜短片、做水墨动画，就使用本 skill。Use whenever the user wants a fast-cut stylized video episode from reference images or a distilled style.
 user-invocable: true
 ---
 
@@ -47,6 +47,10 @@ user-invocable: true
 ### 第 3 步 · R2V 一条成片（≈12 积分/秒 + 7 Context + 7/超额图，成片交用户过目）
 
 按 [recipes.md](references/recipes.md) ② 现写 R2V 提交代码：全部关键帧（`role: reference_image`）+ 中文时间轴提示词（每段 `时值s：动作 @ImageN`）。`@ImageN` 与图片传入顺序一致。提交前跑 recipes 末尾的自查清单。成片下载后立即给用户看。
+
+### 第 3 步备选 · 旁白版（图片 + edge-tts 说书，**零视频积分**）
+
+用户要「图片讲故事 / 说书」效果、预算不足、或 R2V 效果不满意时，走 [references/narrated-slideshow.md](references/narrated-slideshow.md)：关键帧不进视频模型，每镜配一段 edge-tts 说书旁白（免费），ffmpeg Ken Burns 推拉 + 拼接成片。报方案时把 R2V 与旁白版两条路线并报（花费与效果差异），由用户选。2026-12-08 林冲·野猪林实测：14 镜 80.5 秒，**0 积分**。
 
 ### 第 4 步 · 备用：FL2VA 分段（某镜不合格时的单镜补救）
 
