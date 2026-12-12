@@ -7,3 +7,22 @@ __pycache__/
 .work/
 episode-*/
 *.mp4
+
+# 成片工作目录（按题材前缀）
+水浒-*/
+大话西游-*/
+红楼梦-*/
+四大名著-*/
+鲁迅小说-*/
+线条画/
+吴作人/
+
+# 本地草稿 / 测试 / 外部仓库
+*_spec-work/
+biography-work/
+test2/
+testsmy/
+fight-prompt-director-main/
+
+# ffmpeg 拼接清单
+concat_*.txt
