@@ -52,6 +52,10 @@ user-invocable: true
 
 用户要「图片讲故事 / 说书」效果、预算不足、或 R2V 效果不满意时，走 [references/narrated-slideshow.md](references/narrated-slideshow.md)：关键帧不进视频模型，每镜配一段 edge-tts 说书旁白（免费），ffmpeg Ken Burns 推拉 + 拼接成片。报方案时把 R2V 与旁白版两条路线并报（花费与效果差异），由用户选。2026-12-08 林冲·野猪林实测：14 镜 80.5 秒，**0 积分**。
 
+### 第 3 步备选 2 · 即梦 Seedance 2.5 样片路线（用户点名即梦/Seedance/样片时）
+
+用户点名即梦、Seedance 或「样片」时，R2V 改走即梦 `seedance_2.5_draft`（m2v 多参考，样片固定 480P、单段 4–30 秒，≈9 积分/秒，比 H3 480p 便宜 25%，7 天内可付费转 1080p/4K 正片——**转正只在用户点名时做**）。Seedance 2.5 是全能视频大模型：**角色对白、吆喝、歌声、音效、配乐、旁白——写了什么声音就生成什么声音**（提示语有就有）。**这是动画不是说书（2026-12-11 用户纠正）**：声音按「动画声音六层」设计——角色之声与音效是主声源，配乐环境为副，旁白只在必要处点缀，该静的段明写静；水墨动漫不需要对口型（真人短剧才需要），旁白和口型是两回事。命令流、报价实测（2026-12-11：30 秒 m2v 样片 270 积分）、提示词写法与坑位清单见 [references/seedance-draft.md](references/seedance-draft.md)；**电影分镜写法的完整验收案例（逐字提示词+逐镜表）见 [references/seedance-case-zhuangtouqiao.md](references/seedance-case-zhuangtouqiao.md)——新做任何集数前先读它照写**。报批与账目纪律同主 skill 铁律：quote 免费先报价，`run` 前必须过用户，余额不足即停。**打斗/动作戏另走 [references/seedance-fight-sop.md](references/seedance-fight-sop.md)（2026-12-11《九纹龙·杀出重围》15s 实证 SOP）：时长默认 15 秒（135 分）、时间块按戏剧功能变长不准均分、风格锚点搬生图级全文、出片后 CFR 归一化+体检+抽帧自查三步必修。**
+
 ### 第 4 步 · 备用：FL2VA 分段（某镜不合格时的单镜补救）
 
 某镜不合格 → 该镜单独用 FL2VA（首帧+尾帧硬绑定，55 积分/段）补救，再 ffmpeg 硬切拼接（[recipes.md](references/recipes.md) ④）。
